@@ -48,7 +48,14 @@ export class PerfilPage extends BasePage {
             .waitForDisplayed({ timeout: 20000 })
             .then(() => true)
             .catch(() => false);
-        const conteudo = await $(seletorTestId('editorial-group-0')).isExisting().catch(() => false);
+        // Android 1.23.3/563 (run local do Marcio, 2026-11-27): a aba e o voltar aparecem antes e o
+        // conteúdo (`editorial-group-0`) chegou ~8 s depois (vídeo do Allure); o `isExisting()` sem
+        // espera leu false com a tela carregando. Agora espera a existência por até 20 s, como a aba.
+        // Nas duas plataformas (o método é o mesmo; no iOS o grupo vem visible=false, por isso existência).
+        const conteudo = await $(seletorTestId('editorial-group-0'))
+            .waitForExist({ timeout: 20000 })
+            .then(() => true)
+            .catch(() => false);
         const voltar = await $(seletorTestId('header-back-button')).isExisting().catch(() => false);
         const abaComum = await $(seletorTestId('tab-menu')).isDisplayed().catch(() => false);
 
