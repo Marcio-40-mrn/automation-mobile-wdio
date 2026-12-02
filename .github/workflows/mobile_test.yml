@@ -716,6 +716,7 @@ jobs:
       group: reports-publish
       cancel-in-progress: false
     # Quantas execuções ficam publicadas na branch reports (as N mais recentes).
+    # Só a mais recente mantém os vídeos; as anteriores ficam sem (strip_old_videos).
     env:
       REPORTS_KEEP: 3
 
@@ -894,6 +895,21 @@ jobs:
             done <<< "$DIRS"
           }
 
+          # Só o relatório deste run mantém os vídeos. Nos anteriores, os .mp4/.webm são
+          # apagados: o relatório continua com status, passos e prints (Marcio, 2026-12-02).
+          # Motivo: com vídeo em todos, o site passou de 5,5 GB e o deploy do Pages
+          # estourou o tempo (pages build and deployment #63).
+          strip_old_videos() {
+            local d n
+            for d in $(find . -maxdepth 1 -type d -name 'run-*' -printf '%f\n' | sort -V); do
+              [ "$d" = "$RUN_DIR" ] && continue
+              n=$(find "$d" -type f \( -name '*.mp4' -o -name '*.webm' \) | wc -l)
+              [ "$n" -eq 0 ] && continue
+              echo "Removendo $n vídeo(s) do relatório anterior: $d"
+              find "$d" -type f \( -name '*.mp4' -o -name '*.webm' \) -delete
+            done
+          }
+
           # A branch reports é recriada a cada publicação como UM commit órfão com
           # apenas as $KEEP execuções mais recentes. Só apagar os runs antigos
           # não devolveria espaço: os vídeos continuariam no histórico e o repositório
@@ -905,6 +921,7 @@ jobs:
 
             apply_changes
             prune_old_runs
+            strip_old_videos
             node ../scripts/generate-report-index.mjs .
             # Remove anexos > 95MB (limite de 100MB por arquivo do GitHub).
             # Exclui .git/ — caso contrário o packfile (>95MB com vídeos acumulados)

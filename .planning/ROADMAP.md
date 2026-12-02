@@ -18,7 +18,7 @@ Como funciona a cada versão nova (Marcio, 2026-10-21):
 
 | Plataforma | Versão | Build | Profile (EAS) | Data | Evidência |
 |---|---|---|---|---|---|
-| Android | 1.23.1 | 557 (e 553) | não conferido no EAS | 2026-11-18 | 557: `captures-2026-11-18-build557-sheet-adicionado/` (draft 14) e `captures-2026-11-18-build557-insiderlayout/` (draft 44); 553: `captures-2026-11-18-build553-link-checkout/` e `captures-2026-11-18-build553-cenarios-40-42/` (`ANALISE-COMPARTILHAR-CARRINHO.md`). Só compartilhar carrinho, sheet "adicionado" e `insiderLayout`; o resto dos drafts segue no 534/530 (`android/00-INDICE.md`) |
+| Android | 1.23.3 | 563 | não conferido no EAS | 2026-11-30 | 563: `captures-2026-11-30-build563-advisor-googlepay/` (drafts 45 Advisor e 46 Google Pay; só essas telas). 1.23.1 (2026-11-18), 557: `captures-2026-11-18-build557-sheet-adicionado/` (draft 14) e `captures-2026-11-18-build557-insiderlayout/` (draft 44); 553: `captures-2026-11-18-build553-link-checkout/` e `captures-2026-11-18-build553-cenarios-40-42/` (`ANALISE-COMPARTILHAR-CARRINHO.md`). Só compartilhar carrinho, sheet "adicionado" e `insiderLayout`; o resto dos drafts segue no 534/530 (`android/00-INDICE.md`) |
 | iOS | 1.23.2 | 408 | não conferido no EAS | 2026-11-24 | `drafts/app-migrado/ios/captures-2026-11-24-endereco/` (Remote Access; só cadastro e edição de endereço, `NOTAS.md`). Compartilhar carrinho segue no 1.23.1/403; o resto dos drafts segue no 377 (`ios/00-INDICE.md`) |
 
 Profile conferido no EAS (API GraphQL `api.expo.dev`, `EXPO_TOKEN`/`EXPO_PROJECT_ID` do `.env`, campo `buildProfile`).
@@ -54,6 +54,7 @@ automação do app e não tem data de término. Cada melhoria entra aqui como um
 | Pix e cartão até a última tela antes de finalizar, sem criar pedido | ✅ rodado no CI Run #42 (2026-11-05, Android 1.22.9/534): `03` 6/6, `02` 5/6 (falha do S24+ por banner, `STATE.md`); iOS 5/5 iPhones |
 | Coleção Especial: rolar até a parte não visível, tocar no link e validar a tela de destino pelo cabeçalho | ⬜ não iniciado |
 | Sem estoque: próximo tamanho e próximo produto, card a card, nas duas plataformas; Número do endereço com o teclado da Samsung; `share-bag-cta` rolado antes do toque (`plans/2026-11-26-falhas-android-562.md`) | ✅ no código (2026-11-26), não rodado no CI |
+| GitHub Pages: vídeo só no relatório do run mais recente; os anteriores ficam sem vídeo (`plans/2026-12-02-pages-video-so-no-ultimo-run.md`) | ✅ no código (2026-12-02), não rodado no CI |
 
 ### Melhoria — Coleção Especial até o destino do link (Marcio, 2026-11-06)
 
