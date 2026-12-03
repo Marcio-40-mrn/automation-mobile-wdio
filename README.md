@@ -133,6 +133,27 @@ npx wdio run ./wdio.conf.ts --spec test/specs/01-fluxo-favoritar.spec.ts --mocha
 Isso vale **só para execução local**. No CI (GitHub Actions + Device Farm) não há filtro: todo
 run executa **todos os testes em todos os devices**.
 
+### Testes da suíte
+
+| Spec | O que faz |
+|---|---|
+| `01-fluxo-favoritar` | onboarding, login, favorita a 1ª camisa, confere em Favoritos, desfavorita, logout |
+| `02-compra-pix` | camiseta (busca) + camisa, pagamento com Pix até o Resumo, sem criar pedido |
+| `03-compra-cartao` | onboarding negando permissões, 1 calça, cartão fake até o Resumo, sem criar pedido |
+| `04-criar-conta` | cadastro de conta real, com os casos inválidos, e cadastro/edição de endereço (CEP inválido e válido) |
+| `05-colecao-especial` | Menu → Coleção Especial, valida a tela de destino |
+| `06-compartilhar-carrinho` | compartilha a Mochila e valida o carrinho recebido pelo link (15 cenários) |
+| `07-carteira-digital` | 1 calça, pagamento com carteira digital (Google Pay no Android, Apple Pay no iOS) no 1x até o Resumo, sem criar pedido |
+
+Regras que valem para esses testes:
+
+- **Preço mínimo nos testes de compra (`02`, `03`, `07`):** nenhum produto pode custar menos de R$ 29,90
+  (preço lido na PDP; o promocional, quando houver). Abaixo disso o teste falha (`test/utils/preco-minimo.ts`).
+- **Carteira digital e profile do build:** a flag da carteira fica no "Painel de controle" do Menu, que só existe no
+  profile `development`. O `07` detecta o profile pela presença do Painel. No Android liga o `googlePayEnabled`; no
+  iOS o Apple Pay vem ligado e só é ligado no Painel se faltar no Pagamento. No `production` (sem Painel) nada é
+  ligado, e o teste falha com erro nomeado se a carteira não estiver na lista.
+
 ---
 
 ## Relatórios
@@ -246,7 +267,7 @@ wdio.conf.ts          — configuração central (detecta plataforma por env var
 testspec.yml          — Device Farm test spec para Android (CI)
 testspec-ios.yml      — Device Farm test spec para iOS (CI, seta PLATFORM=ios)
 test/
-  specs/              — os 5 testes (01 a 05), cada um em um arquivo; lista em COMO-RODAR-TESTES.md
+  specs/              — os 7 testes, um por arquivo (lista em "Testes da suíte", abaixo)
   pageobjects/        — Page Object Model
     BasePage.ts       — base com utilitários de scroll, espera e debug
     BuscaPage.ts

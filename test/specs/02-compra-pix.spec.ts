@@ -8,6 +8,7 @@ import { ProdutoPage } from "../pageobjects/ProdutoPage";
 import { CheckoutPage, type ValoresResumo, type LinhaPix } from "../pageobjects/CheckoutPage";
 import { getCredentials } from "../utils/credentials";
 import { primeirosCards } from "../utils/device-index";
+import { PRECO_MINIMO, validarPrecoMinimo } from "../utils/preco-minimo";
 import {
     anexarCrashDoAppSeFechou,
     configurarFechadorDeBanner,
@@ -104,6 +105,7 @@ describe('Compra', () => {
             await step(`produtoPage.comprarNaPosicao(${camiseta.posicoes.join(', ')}) - camiseta`, async () => {
                 precoCamiseta = await produtoPage.comprarNaPosicao(camiseta.posicoes, 'Camiseta');
             });
+            await step(`validarPrecoMinimo() - camiseta (R$ ${PRECO_MINIMO})`, async () => validarPrecoMinimo(precoCamiseta, 'Camiseta'));
             await step('produtoPage.validarCarrosselDeIndicacao()', () => produtoPage.validarCarrosselDeIndicacao());
 
             // Passos 15 e 16 — continuar comprando e voltar até Categorias.
@@ -121,6 +123,7 @@ describe('Compra', () => {
             await step(`produtoPage.comprarNaPosicao(${camisa.posicoes.join(', ')}) - camisa`, async () => {
                 precoCamisa = await produtoPage.comprarNaPosicao(camisa.posicoes, 'Camisa');
             });
+            await step(`validarPrecoMinimo() - camisa (R$ ${PRECO_MINIMO})`, async () => validarPrecoMinimo(precoCamisa, 'Camisa'));
             await step('produtoPage.continuarComprando() - camisa', () => produtoPage.continuarComprando());
             await step('produtoPage.voltarAteCategorias() - camisa', () => produtoPage.voltarAteCategorias());
 

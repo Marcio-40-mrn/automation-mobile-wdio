@@ -7,6 +7,7 @@ import { ProdutoPage } from "../pageobjects/ProdutoPage";
 import { CheckoutPage, type DadosCartao, type ValoresResumo } from "../pageobjects/CheckoutPage";
 import { getCredentials } from "../utils/credentials";
 import { primeirosCards } from "../utils/device-index";
+import { PRECO_MINIMO, validarPrecoMinimo } from "../utils/preco-minimo";
 import {
     anexarCrashDoAppSeFechou,
     configurarFechadorDeBanner,
@@ -104,6 +105,7 @@ describe('Compra', () => {
             await step(`produtoPage.comprarNaPosicao(${calca.posicoes.join(', ')}) - calça`, async () => {
                 precoCalca = await produtoPage.comprarNaPosicao(calca.posicoes, 'Calça');
             });
+            await step(`validarPrecoMinimo() - calça (R$ ${PRECO_MINIMO})`, async () => validarPrecoMinimo(precoCalca, 'Calça'));
             await step('produtoPage.continuarComprando()', () => produtoPage.continuarComprando());
             await step('produtoPage.voltarAteCategorias()', () => produtoPage.voltarAteCategorias());
 

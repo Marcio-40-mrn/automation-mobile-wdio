@@ -3,7 +3,7 @@
 ## O fluxo coberto hoje
 
 **Os quatro testes principais** (decisão do Marcio, 2026-10-16) **e o `05-colecao-especial`** (ordem do Marcio, 2026-11-04), em `test/specs/`, cada um
-rodando por device nas duas plataformas. Comando de cada um: `COMO-RODAR-TESTES.md` (raiz).
+rodando por device nas duas plataformas. Comando de cada um: `README.md` ("Rodar uma suíte ou um teste só" e "Testes da suíte").
 
 | Spec | Cenário |
 |---|---|
@@ -13,6 +13,10 @@ rodando por device nas duas plataformas. Comando de cada um: `COMO-RODAR-TESTES.
 | `04-criar-conta` | cadastro de conta real, com os casos inválidos de cada etapa no mesmo teste |
 | `05-colecao-especial` | Menu → Coleção Especial (item `menu-item-richard-stad`), valida a tela de destino, sem login (M9, Marcio, 2026-11-04) |
 | `06-compartilhar-carrinho` | compartilha a Mochila, abre o link, soma, edita, link inválido e sem login, com os 15 cenários do M9, sem criar pedido (Marcio, 2026-11-06) |
+| `07-carteira-digital` | 1 calça, pagamento com carteira digital (Google Pay no Android, Apple Pay no iOS) no 1x, até o Resumo, sem criar pedido; liga a flag no Painel de controle quando o profile é development (Marcio, 2026-12-03) |
+
+**Preço mínimo nos testes de compra (`02`, `03` e `07`; Marcio, 2026-12-03):** nenhum produto pode custar menos de
+R$ 29,90 (preço lido na PDP, o promocional quando houver); abaixo disso o teste falha (`test/utils/preco-minimo.ts`).
 
 ## Critérios de aceite
 
@@ -101,6 +105,7 @@ Cada uma custou um incidente. Detalhes no `CLAUDE.md`.
   | Tamanho e "Add to cart" da PDP tocados por fração da janela no iOS | `ProdutoPage.comprarIOS` | conteúdo do sheet fora da árvore XCUITest (drafts iOS 13, 14, 49) | Marcio, 2026-10-15 |
   | Carrossel de indicação sem validação no iOS | `ProdutoPage.validarCarrosselDeIndicacao` | filhos do sheet fora da árvore | Marcio, 2026-10-15 |
   | Link compartilhado lido colando no campo de Busca no iOS | `CompartilharPage.lerLinkCopiado` | `getClipboard`/`setClipboard` não funcionam no aparelho iOS (captura 2026-11-06, build 377) | Marcio, 2026-11-06 |
+  | Carteira: Google Pay no Android, Apple Pay no iOS; Android liga a flag no Painel logo depois do login, iOS só vai ao Painel se o Apple Pay faltar no Pagamento | `07-carteira-digital`, `PerfilPage.ligarGooglePayNoPainel`/`ligarApplePayNoPainel` | no iOS só existe Apple Pay e ele vem ligado; o Switch do Painel no iOS vem sempre `value="0"` (estado ilegível, draft ios/53). Profile production (sem Painel): mesmo comportamento nas duas | Marcio, 2026-12-03 |
 | CTA das Boas-vindas e alerta de localização por fração (só se faltar id) | `BasePage.iniciaAppIOS` | sem elemento na árvore; no build 349+ o CTA tem id | REQUIREMENTS (exceção obrigatória no iOS) |
 - **Nenhum passo de teste no `wdio.conf.ts`, em hipótese alguma** (decisão do Marcio,
   2026-10-02). O `wdio.conf.ts` só configura o ambiente: conexão, device, app, reporters, timeouts.

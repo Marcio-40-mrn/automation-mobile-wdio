@@ -2,6 +2,7 @@ import { BasePage, timewhait, scrollUntilVisible, seletorTestId } from "./BasePa
 import { driver, $ } from '@wdio/globals'
 import allure from '@wdio/allure-reporter';
 import { texto } from "../utils/textos";
+import { anexarPrint } from "../utils/allure-helpers";
 
 // Seletores deste arquivo NÃO VERIFICADOS em run: vêm das capturas do M5/06-01 e ficam "não
 // verificados" até o run da fumaça (06-03 Tarefa 3). `menu-card` (4 cards) e `menu-list-button`
@@ -258,6 +259,127 @@ export class PerfilPage extends BasePage {
             if (!podeMais) break;
         }
         await driver.pause(1000);
+    }
+
+    // ---- Painel de controle (spec 07-carteira-digital, Marcio, 2026-12-03) ---------------------
+    // O Painel (`menu-item-control-panel`, seção DEV no fim do Menu) só existe no profile
+    // `development`; no `production` ele não está no app (Marcio, 2026-12-03). Por isso a presença do
+    // item no fim do Menu é o que diz o profile. Android 1.23.3/563 e iOS 1.23.3/409:
+    // captures-2026-11-30-build563-advisor-googlepay/03–06 e ios/captures-2026-11-30-advisor-googlepay/03–05.
+    // Não capturado no 1.24.1.
+    //
+    // Rola o Menu até o fim, anexa o print (versão e build no rodapé) e, se o Painel existir, abre.
+    // Devolve false no profile production (sem Painel). Destino validado: o item do Menu sai da tela
+    // e o `header-back-button` do Painel aparece.
+    async abrirPainelDeControle(): Promise<boolean> {
+        const item = seletorTestId('menu-item-control-panel');
+        let achou: boolean;
+        if (process.env.PLATFORM === 'ios') {
+            achou = await this.rolaAteVisivelIOS(item, 6);
+        } else {
+            const { width, height } = await driver.getWindowRect();
+            const area = {
+                left: Math.round(width * 0.1),
+                top: Math.round(height * 0.2),
+                width: Math.round(width * 0.8),
+                height: Math.round(height * 0.6),
+            };
+            for (let i = 0; i < MAX_SWIPES_MENU; i++) {
+                const podeMais = await driver.execute('mobile: scrollGesture', { ...area, direction: 'down', percent: 0.9 });
+                if (!podeMais) break;
+            }
+            await driver.pause(1000);
+            achou = await $(item).isDisplayed().catch(() => false);
+        }
+        await anexarPrint('Menu — fim (versão, build e Painel de controle)');
+        if (!achou) {
+            console.log('ℹ Profile production: o Menu não tem Painel de controle (menu-item-control-panel); nenhuma flag é ligada');
+            allure.addArgument('Profile', 'production (sem Painel de controle)');
+            return false;
+        }
+        allure.addArgument('Profile', 'development (Painel de controle presente)');
+        await this.fechaBanner();
+        await (await $(item)).click();
+        const abriu = await driver
+            .waitUntil(async () =>
+                (await $(seletorTestId('header-back-button')).isDisplayed().catch(() => false)) &&
+                !(await $(item).isDisplayed().catch(() => false)),
+                { timeout: 15000, interval: 500 })
+            .then(() => true)
+            .catch(() => false);
+        if (!abriu) {
+            await anexarPrint('Painel de controle — não abriu');
+            throw new Error('Painel de controle: o toque em menu-item-control-panel não abriu o Painel em 15s.');
+        }
+        console.log('🔧 Painel de controle aberto (profile development)');
+        return true;
+    }
+
+    // Android: liga o `googlePayEnabled` (vem desligado e o `pm clear` desfaz o ajuste, draft 46). O
+    // Switch não tem id: é o irmão seguinte do TextView com o nome da flag, que vira
+    // "googlePayEnabled (override)" depois do toque (por isso o starts-with). Conferido com lxml nas
+    // capturas 05 (checked=false) e 06 (checked=true) do 563. Estado lido pelo `checked`.
+    async ligarGooglePayNoPainel() {
+        const seletor = '//android.widget.TextView[starts-with(@text,"googlePayEnabled")]/following-sibling::android.widget.Switch[1]';
+        const chave = await $(seletor);
+        if (!(await scrollUntilVisible(chave, 8))) {
+            await anexarPrint('Painel de controle — googlePayEnabled não encontrado');
+            throw new Error('Painel de controle: a flag googlePayEnabled não apareceu no Painel.');
+        }
+        const ligada = async () => (await $(seletor).getAttribute('checked').catch(() => null)) === 'true';
+        if (await ligada()) {
+            console.log('🔧 googlePayEnabled já estava ligado no Painel');
+            return;
+        }
+        await (await $(seletor)).click();
+        const ligou = await driver.waitUntil(ligada, { timeout: 10000, interval: 500 }).then(() => true).catch(() => false);
+        await anexarPrint('Painel de controle — googlePayEnabled');
+        if (!ligou) {
+            throw new Error('Painel de controle: o toque no switch do googlePayEnabled não o deixou ligado (checked=true) em 10s.');
+        }
+        console.log('🔧 googlePayEnabled ligado no Painel');
+    }
+
+    // iOS: liga o `applePayEnabled`. Só é chamado quando o Apple Pay NÃO está na lista de Pagamento,
+    // ou seja, quando a flag está desligada; então um toque liga. O Switch do iOS vem sempre
+    // `value="0"` (ligado ou não, captura 04 do 409), por isso o estado não é lido aqui: o efeito do
+    // toque é conferido pelo nome da flag, que ganha "(override)", e a carteira é conferida de novo no
+    // Pagamento. Switch = irmão anterior do StaticText da chave (conferido com lxml nas capturas 04 e 05).
+    async ligarApplePayNoPainel() {
+        const seletor = '//XCUIElementTypeStaticText[starts-with(@name,"applePayEnabled")]/preceding-sibling::XCUIElementTypeSwitch[1]';
+        const sobreposta = '-ios predicate string:type == "XCUIElementTypeStaticText" AND name == "applePayEnabled (override)"';
+        if (!(await this.rolaAteVisivelIOS(seletor, 8))) {
+            await anexarPrint('Painel de controle — applePayEnabled não encontrado');
+            throw new Error('Painel de controle: a flag applePayEnabled não apareceu no Painel.');
+        }
+        const jaSobreposta = await $(sobreposta).isExisting().catch(() => false);
+        await (await $(seletor)).click();
+        if (!jaSobreposta) {
+            const tocou = await $(sobreposta).waitForExist({ timeout: 10000 }).then(() => true).catch(() => false);
+            if (!tocou) {
+                await anexarPrint('Painel de controle — applePayEnabled sem efeito');
+                throw new Error('Painel de controle: o toque no switch do applePayEnabled não teve efeito (a flag não ficou "(override)") em 10s.');
+            }
+        } else {
+            console.log('⚠ applePayEnabled já estava sobreposto antes do toque: o efeito é conferido no Pagamento');
+        }
+        await anexarPrint('Painel de controle — applePayEnabled');
+        console.log('🔧 applePayEnabled alterado no Painel');
+    }
+
+    // Sai do Painel pelo `header-back-button` (existe nas duas plataformas, capturas 05 Android e 04
+    // iOS) e confere a volta ao Menu pelo `menu-item-control-panel` na tela. Saída NÃO capturada.
+    async fecharPainel() {
+        await (await $(seletorTestId('header-back-button'))).click();
+        const voltou = await $(seletorTestId('menu-item-control-panel'))
+            .waitForDisplayed({ timeout: 15000 })
+            .then(() => true)
+            .catch(() => false);
+        if (!voltou) {
+            await anexarPrint('Painel de controle — não voltou ao Menu');
+            throw new Error('Painel de controle: o voltar (header-back-button) não levou de volta ao Menu em 15s.');
+        }
+        console.log('↩ Painel de controle fechado');
     }
 
 }

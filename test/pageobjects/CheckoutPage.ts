@@ -390,6 +390,120 @@ export class CheckoutPage extends BasePage {
         return valores;
     }
 
+    // ---- Pagamento com CARTEIRA DIGITAL (spec 07-carteira-digital, Marcio, 2026-12-03) ---------
+    // Android: Google Pay (draft android/46, 1.23.3/563). iOS: Apple Pay (draft ios/53, 1.23.3/409); no
+    // iOS não existe Google Pay. Os ids seguem o padrão do Pix e do cartão (`select-wake-method-*`,
+    // `wallet-*`). Parcela: fica o 1x que já vem marcado (Marcio, 2026-12-01); a lista de parcelas não
+    // é tocada. O teste para no Resumo, sem tocar no `summary-finalize-purchase`. Não capturado no 1.24.1.
+    private carteira(): string {
+        return IOS ? 'apple-pay' : 'google-pay';
+    }
+
+    // A carteira só aparece na lista com a flag ligada (`googlePayEnabled` / `applePayEnabled`, draft
+    // 46 captura 77). Devolve se a opção apareceu em 15 s; sem ela, anexa o print e quem decide é o spec.
+    async carteiraNaLista(): Promise<boolean> {
+        const id = `select-wake-method-${this.carteira()}`;
+        const apareceu = await $(seletorTestId(id)).waitForDisplayed({ timeout: 15000 }).then(() => true).catch(() => false);
+        if (!apareceu) {
+            await anexarPrint(`Pagamento — ${id} fora da lista`);
+            console.log(`⚠ Pagamento: ${id} não está na lista de métodos`);
+        }
+        return apareceu;
+    }
+
+    // Toca na carteira e confere: marca `selection-filled` DENTRO da opção (como no Pix e no cartão),
+    // `wallet-installments-input` na tela e `payment-submit-button` habilitado (false até marcar,
+    // draft 46 capturas 34 × 35). Devolve o total do rótulo do botão e o valor da parcela marcada
+    // (só os números; o texto não é validado).
+    async selecionarCarteira(): Promise<{ total: number | null; parcela: number | null }> {
+        const id = `select-wake-method-${this.carteira()}`;
+        const opcao = await $(seletorTestId(id));
+        await this.waitForElement(opcao);
+        await this.fechaBanner();
+        await opcao.click();
+
+        const marcado = await driver
+            .waitUntil(async () => {
+                const marca = await $(seletorTestId('selection-filled'));
+                if (!(await marca.isDisplayed().catch(() => false))) return false;
+                const { y: yMarca } = await marca.getLocation();
+                const { y: yOpcao } = await opcao.getLocation();
+                const { height } = await opcao.getSize();
+                return yMarca >= yOpcao && yMarca <= yOpcao + height;
+            }, { timeout: 10000, interval: 500 })
+            .then(() => true)
+            .catch(() => false);
+        if (!marcado) {
+            await anexarPrint('Pagamento — carteira não marcada');
+            throw new Error(`Pagamento: a marca de seleção (selection-filled) não apareceu na opção ${id}.`);
+        }
+
+        const parcelas = await $(seletorTestId('wallet-installments-input'));
+        if (!(await parcelas.waitForExist({ timeout: 10000 }).then(() => true).catch(() => false))) {
+            await anexarPrint('Pagamento — parcelas da carteira ausentes');
+            throw new Error('Pagamento: com a carteira marcada, o campo de parcelas (wallet-installments-input) não apareceu em 10s.');
+        }
+
+        const botao = await $(seletorTestId('payment-submit-button'));
+        const habilitou = await driver
+            .waitUntil(async () => botao.isEnabled().catch(() => false), { timeout: 10000, interval: 500 })
+            .then(() => true)
+            .catch(() => false);
+        if (!habilitou) {
+            await anexarPrint('Pagamento — botão desabilitado com a carteira marcada');
+            throw new Error('Pagamento: com a carteira marcada, o payment-submit-button não habilitou em 10s.');
+        }
+
+        const total = valorEmReais(`${await botao.getAttribute(IOS ? 'label' : 'content-desc')} ${await botao.getText().catch(() => '')}`);
+        const parcela = valorEmReais(`${await parcelas.getAttribute(IOS ? 'label' : 'content-desc').catch(() => '')}`);
+        console.log(`👛 Carteira (${this.carteira()}) selecionada; total no botão ${total ?? 'não lido'}, parcela marcada ${parcela ?? 'não lida'}`);
+        await anexarPrint(`Pagamento — ${this.carteira()} selecionado (botão: R$ ${total ?? 'não lido'})`);
+        return { total, parcela };
+    }
+
+    // Resumo com a carteira: marca da carteira (`wallet-mark-image-*`), parcela
+    // (`summary-wallet-installment`) e o botão de finalizar na tela, SEM tocar (draft 46 captura 38,
+    // draft 53 captura 30). Devolve o valor da parcela mostrada no Resumo.
+    async validarCarteiraNoResumo(): Promise<number | null> {
+        const marca = `wallet-mark-image-${this.carteira()}`;
+        for (const id of [marca, 'summary-wallet-installment']) {
+            if (!(await $(seletorTestId(id)).waitForExist({ timeout: 15000 }).then(() => true).catch(() => false))) {
+                await anexarPrint(`Resumo — ${id} ausente`);
+                throw new Error(`Resumo: ${id} não apareceu em 15s (o pagamento do Resumo não é a carteira?).`);
+            }
+        }
+        if (!(await $(seletorTestId('summary-finalize-purchase')).isDisplayed().catch(() => false))) {
+            await anexarPrint('Resumo — finalizar ausente');
+            throw new Error('Resumo: o botão de finalizar (summary-finalize-purchase) não está na tela.');
+        }
+        const el = await $(seletorTestId('summary-wallet-installment'));
+        const parcela = valorEmReais(`${IOS ? await el.getAttribute('label').catch(() => '') : await el.getText().catch(() => '')}`);
+        console.log(`✅ Resumo com a carteira: ${marca} e parcela ${parcela ?? 'não lida'}; finalizar na tela, não tocado`);
+        await anexarPrint('Resumo — carteira digital');
+        return parcela;
+    }
+
+    // Do Pagamento (ou Entrega/endereços) até uma tela com a barra de abas, pelo voltar do cabeçalho
+    // (`header-back-button`; no Android, voltar do sistema se ele não estiver na tela). Usado só no
+    // iOS, para ir ao Painel ligar o Apple Pay quando ele não está na lista. Caminho NÃO capturado.
+    async voltarParaAsAbas() {
+        for (let i = 0; i < 6; i++) {
+            if (await $(seletorTestId('tab-menu')).isDisplayed().catch(() => false)) {
+                console.log('↩ Checkout fechado: barra de abas na tela');
+                return;
+            }
+            await this.fechaBanner();
+            const voltar = await $(seletorTestId('header-back-button'));
+            if (await voltar.isDisplayed().catch(() => false)) await voltar.click();
+            else if (!IOS) await driver.back();
+            await driver.pause(1500);
+        }
+        if (!(await $(seletorTestId('tab-menu')).isDisplayed().catch(() => false))) {
+            await anexarPrint('Checkout — barra de abas não alcançada');
+            throw new Error('Checkout: a barra de abas (tab-menu) não apareceu depois de 6 voltar.');
+        }
+    }
+
     // ---- Pagamento com CARTÃO (spec 03-compra-cartao) ------------------------------------------
     // Android, build 1.21.6/506: captures-2026-10-15-compra-cartao/32 a 59 (NOTAS.md) e drafts
     // android/18, 19, 30, 31, 32 e 33.

@@ -54,7 +54,9 @@ automação do app e não tem data de término. Cada melhoria entra aqui como um
 | Pix e cartão até a última tela antes de finalizar, sem criar pedido | ✅ rodado no CI Run #42 (2026-11-05, Android 1.22.9/534): `03` 6/6, `02` 5/6 (falha do S24+ por banner, `STATE.md`); iOS 5/5 iPhones |
 | Coleção Especial: rolar até a parte não visível, tocar no link e validar a tela de destino pelo cabeçalho | ⬜ não iniciado |
 | Sem estoque: próximo tamanho e próximo produto, card a card, nas duas plataformas; Número do endereço com o teclado da Samsung; `share-bag-cta` rolado antes do toque (`plans/2026-11-26-falhas-android-562.md`) | ✅ no código (2026-11-26), não rodado no CI |
-| GitHub Pages: vídeo só no relatório do run mais recente; os anteriores ficam sem vídeo (`plans/2026-12-02-pages-video-so-no-ultimo-run.md`) | ✅ no código (2026-12-02), não rodado no CI |
+| GitHub Pages: vídeo só no relatório do run mais recente; os anteriores ficam sem vídeo (`plans/2026-12-02-pages-video-so-no-ultimo-run.md`) | ✅ rodado no CI Run #68 (2026-12-02): Pages com 2,81 GB, deploy ok |
+| Preço mínimo de R$ 29,90 nos testes de compra (`02`, `03`, `07`) (`plans/2026-12-03-teste-pagamento-carteira.md`) | ✅ no código (2026-12-03), não rodado |
+| Teste de pagamento com carteira digital, `07-carteira-digital` (Google Pay / Apple Pay, até o Resumo) (`plans/2026-12-03-teste-pagamento-carteira.md`) | ✅ no código (2026-12-03), não rodado |
 
 ### Melhoria — Coleção Especial até o destino do link (Marcio, 2026-11-06)
 
