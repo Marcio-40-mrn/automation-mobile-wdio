@@ -17,7 +17,7 @@ describe('Coleção Especial', () => {
         const perfilPage = new PerfilPage();
 
         configurarFechadorDeBanner(() => homePage.fechaBanner());
-        await rotularTeste('colecao-especial');
+        await rotularTeste('colecao-especial', 'Abre a Coleção Especial pelo Menu e valida a tela de destino');
         await limparLogDeCrash();
 
         try {

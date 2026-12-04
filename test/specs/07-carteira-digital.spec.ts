@@ -36,7 +36,7 @@ import allure from '@wdio/allure-reporter';
 
 const IOS = process.env.PLATFORM === 'ios';
 
-describe('Carteira Digital', () => {
+describe('Compra', () => {
     it('Fluxo de compra com carteira digital', async function (this: Mocha.Context) {
         const homePage = new HomePage();
         const onboardingPage = new OnboardingPage();
@@ -49,7 +49,7 @@ describe('Carteira Digital', () => {
         const { user, password } = await getCredentials();
 
         configurarFechadorDeBanner(() => homePage.fechaBanner());
-        await rotularTeste('carteira-digital');
+        await rotularTeste('carteira-digital', 'Fluxo de compra com carteira digital');
 
         let precoCalca = 0;
         let itensNaMochila: number | null = null;

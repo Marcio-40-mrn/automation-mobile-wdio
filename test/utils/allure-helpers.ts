@@ -76,7 +76,14 @@ export async function step(nome: string, fn: () => Promise<void>): Promise<void>
 //
 // Devolve device e conta para o spec usar. A senha NUNCA sai daqui: só o e-mail vai para o
 // relatório (convenção vigente, CONVENTIONS.md "Allure").
-export async function rotularTeste(codigo: string): Promise<{ device: string; conta: string }> {
+//
+// Árvore (Marcio, 2026-12-03): a aba Suites abre pelo FLUXO e o aparelho fica no último nível; a visão por
+// aparelho fica numa categoria "Aparelhos" na aba Behaviors, aberta só quando se quer.
+//   Suites:    <describe: Compra, Navegação…> (parentSuite, posto pelo reporter) → <título do teste> (suite)
+//              → <aparelho — conta> (subSuite)
+//   Behaviors: Aparelhos (epic) → <aparelho — conta> (feature) → testes
+// Antes o aparelho era um 2º parentSuite e a aba Suites abria pelos aparelhos. O historyId não muda.
+export async function rotularTeste(codigo: string, titulo: string): Promise<{ device: string; conta: string }> {
     const device = await friendlyDeviceName();
     const { user: conta } = await getCredentials();
 
@@ -84,7 +91,10 @@ export async function rotularTeste(codigo: string): Promise<{ device: string; co
     await addTestCaseId(caseKey);
     await addHistoryId(caseKey);
 
-    await allure.addParentSuite(`${device} — ${conta}`); // nó do aparelho na aba Suites (com a conta)
+    await allure.addSuite(titulo);                        // aba Suites: o teste, dentro do fluxo
+    await allure.addSubSuite(`${device} — ${conta}`);     // aba Suites: o aparelho, no último nível
+    await allure.addEpic('Aparelhos');                    // aba Behaviors: categoria dos aparelhos
+    await allure.addFeature(`${device} — ${conta}`);      // aba Behaviors: o aparelho dentro dela
     await allure.addArgument('Device', device);           // device visível nos parâmetros do teste
     await allure.addArgument('Conta', conta);             // qual conta rodou neste device
     await allure.addLabel('host', device);                // aba Timeline agrupa por aparelho

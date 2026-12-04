@@ -367,6 +367,49 @@ export class PerfilPage extends BasePage {
         console.log('🔧 applePayEnabled alterado no Painel');
     }
 
+    // Liga uma flag do Painel pelo nome (ex.: `advisorEnabled`). Só é chamado quando a função da flag NÃO
+    // está na tela (Advisor sem aba nem FAB), ou seja, quando a flag está desligada. Android: estado pelo
+    // `checked` do Switch irmão do TextView (draft android/45); se já estiver ligada, não toca. iOS: o Switch
+    // vem sempre `value="0"` (draft ios/52), então toca e confere o efeito pelo nome "(override)"; o efeito
+    // real é conferido pelo chamador (aba/FAB na tela). Mesmo XPath por irmão do googlePay/applePay.
+    // No iOS 1.24.1/414 o `advisorEnabled` veio desligado (print do Painel do CI Run #70, iPhone 13).
+    async ligarFlagNoPainel(flag: string) {
+        const ios = process.env.PLATFORM === 'ios';
+        const seletor = ios
+            ? `//XCUIElementTypeStaticText[starts-with(@name,"${flag}")]/preceding-sibling::XCUIElementTypeSwitch[1]`
+            : `//android.widget.TextView[@text="${flag}" or @text="${flag} (override)"]/following-sibling::android.widget.Switch[1]`;
+        const achou = ios ? await this.rolaAteVisivelIOS(seletor, 8) : await scrollUntilVisible(await $(seletor), 8);
+        if (!achou) {
+            await anexarPrint(`Painel de controle — ${flag} não encontrado`);
+            throw new Error(`Painel de controle: a flag ${flag} não apareceu no Painel.`);
+        }
+        if (!ios) {
+            const ligada = async () => (await $(seletor).getAttribute('checked').catch(() => null)) === 'true';
+            if (await ligada()) {
+                console.log(`🔧 ${flag} já estava ligado no Painel`);
+                return;
+            }
+            await (await $(seletor)).click();
+            const ligou = await driver.waitUntil(ligada, { timeout: 10000, interval: 500 }).then(() => true).catch(() => false);
+            await anexarPrint(`Painel de controle — ${flag}`);
+            if (!ligou) throw new Error(`Painel de controle: o toque no switch do ${flag} não o deixou ligado (checked=true) em 10s.`);
+            console.log(`🔧 ${flag} ligado no Painel`);
+            return;
+        }
+        const sobreposta = `-ios predicate string:type == "XCUIElementTypeStaticText" AND name == "${flag} (override)"`;
+        const jaSobreposta = await $(sobreposta).isExisting().catch(() => false);
+        await (await $(seletor)).click();
+        if (!jaSobreposta) {
+            const tocou = await $(sobreposta).waitForExist({ timeout: 10000 }).then(() => true).catch(() => false);
+            if (!tocou) {
+                await anexarPrint(`Painel de controle — ${flag} sem efeito`);
+                throw new Error(`Painel de controle: o toque no switch do ${flag} não teve efeito (a flag não ficou "(override)") em 10s.`);
+            }
+        }
+        await anexarPrint(`Painel de controle — ${flag}`);
+        console.log(`🔧 ${flag} alterado no Painel`);
+    }
+
     // Sai do Painel pelo `header-back-button` (existe nas duas plataformas, capturas 05 Android e 04
     // iOS) e confere a volta ao Menu pelo `menu-item-control-panel` na tela. Saída NÃO capturada.
     async fecharPainel() {

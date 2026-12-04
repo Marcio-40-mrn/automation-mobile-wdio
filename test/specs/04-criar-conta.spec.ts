@@ -47,7 +47,7 @@ describe('Criar Conta', () => {
         const enderecoPage = new EnderecoPage();
 
         configurarFechadorDeBanner(() => homePage.fechaBanner());
-        const { device } = await rotularTeste('criar-conta');
+        const { device } = await rotularTeste('criar-conta', 'Cadastro de conta nova, com os casos inválidos de cada etapa');
 
         const dados: DadosCadastro = gerarDadosCadastro(device);
         allure.addArgument('Conta criada', dados.email);

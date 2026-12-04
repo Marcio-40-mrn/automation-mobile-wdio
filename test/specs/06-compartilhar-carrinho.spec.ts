@@ -41,7 +41,7 @@ describe('Compartilhar carrinho', () => {
         const { user, password } = await getCredentials();
 
         configurarFechadorDeBanner(() => homePage.fechaBanner());
-        await rotularTeste('compartilhar-carrinho');
+        await rotularTeste('compartilhar-carrinho', 'Compartilha a Mochila e valida o carrinho recebido pelo link');
         await limparLogDeCrash();
 
         // Primeiros cards da busca (device-index.ts, `primeirosCards`).

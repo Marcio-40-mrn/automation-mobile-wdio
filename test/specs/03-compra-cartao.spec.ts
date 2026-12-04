@@ -60,7 +60,7 @@ describe('Compra', () => {
         const { user, password } = await getCredentials();
 
         configurarFechadorDeBanner(() => homePage.fechaBanner());
-        await rotularTeste('compra-cartao');
+        await rotularTeste('compra-cartao', 'Fluxo de compra com cartão');
 
         // Valores lidos da tela a cada execução (nenhum fixo) e guardados para as validações e para
         // o anexo "Evidências da compra" no fim (finally).

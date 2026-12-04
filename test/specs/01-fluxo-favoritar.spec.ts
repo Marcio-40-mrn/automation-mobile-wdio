@@ -67,7 +67,7 @@ describe('Navegação', () => {
         configurarFechadorDeBanner(() => homePage.fechaBanner());
 
         // Rótulos por aparelho no Allure (historyId adiciona-favoritos::<device>, conta visível).
-        await rotularTeste('adiciona-favoritos');
+        await rotularTeste('adiciona-favoritos', 'Adiciona produto em favoritos e valida adição');
 
         // Favoritos persistem por CONTA no backend e o coração é um toggle. Um teste que morre
         // entre favoritar e desfavoritar deixa o item na conta, e o run seguinte daquele device

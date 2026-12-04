@@ -14,6 +14,7 @@ rodando por device nas duas plataformas. Comando de cada um: `README.md` ("Rodar
 | `05-colecao-especial` | Menu → Coleção Especial (item `menu-item-richard-stad`), valida a tela de destino, sem login (M9, Marcio, 2026-11-04) |
 | `06-compartilhar-carrinho` | compartilha a Mochila, abre o link, soma, edita, link inválido e sem login, com os 15 cenários do M9, sem criar pedido (Marcio, 2026-11-06) |
 | `07-carteira-digital` | 1 calça, pagamento com carteira digital (Google Pay no Android, Apple Pay no iOS) no 1x, até o Resumo, sem criar pedido; liga a flag no Painel de controle quando o profile é development (Marcio, 2026-12-03) |
+| `08-advisor` | Advisor: FAB deslogado → aviso → Cancel; aba deslogada → aviso → Sign in → login; chat (sugestão, resposta, opção) → looks → 1º look → tamanho e Add da 1ª peça → Mochila com 1 peça no tamanho gravado → chat reaberto vazio → conversa no histórico; Mochila esvaziada no início e no fim; sem Advisor na Home, liga o `advisorEnabled` no Painel (development) ou falha nomeado (production). Fora: foto, Like/Dislike, Add all (Marcio, 2026-12-03, `plans/2026-12-03-teste-advisor.md` Parte B) |
 
 **Preço mínimo nos testes de compra (`02`, `03` e `07`; Marcio, 2026-12-03):** nenhum produto pode custar menos de
 R$ 29,90 (preço lido na PDP, o promocional quando houver); abaixo disso o teste falha (`test/utils/preco-minimo.ts`).

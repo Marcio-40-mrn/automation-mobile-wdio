@@ -144,6 +144,7 @@ run executa **todos os testes em todos os devices**.
 | `05-colecao-especial` | Menu → Coleção Especial, valida a tela de destino |
 | `06-compartilhar-carrinho` | compartilha a Mochila e valida o carrinho recebido pelo link (15 cenários) |
 | `07-carteira-digital` | 1 calça, pagamento com carteira digital (Google Pay no Android, Apple Pay no iOS) no 1x até o Resumo, sem criar pedido |
+| `08-advisor` | Advisor: aviso deslogado (Cancel e Sign in → login), conversa até os looks, tamanho e Add da 1ª peça do 1º look, Mochila com a peça, chat reaberto vazio e conversa no histórico |
 
 Regras que valem para esses testes:
 
@@ -153,6 +154,8 @@ Regras que valem para esses testes:
   profile `development`. O `07` detecta o profile pela presença do Painel. No Android liga o `googlePayEnabled`; no
   iOS o Apple Pay vem ligado e só é ligado no Painel se faltar no Pagamento. No `production` (sem Painel) nada é
   ligado, e o teste falha com erro nomeado se a carteira não estiver na lista.
+- **Advisor (`08`):** sem aba e sem botão flutuante do Advisor na Home, o teste liga o `advisorEnabled` no Painel de
+  controle (profile `development`); no `production` falha com erro nomeado. O texto da IA não é validado.
 
 ---
 
@@ -267,7 +270,7 @@ wdio.conf.ts          — configuração central (detecta plataforma por env var
 testspec.yml          — Device Farm test spec para Android (CI)
 testspec-ios.yml      — Device Farm test spec para iOS (CI, seta PLATFORM=ios)
 test/
-  specs/              — os 7 testes, um por arquivo (lista em "Testes da suíte", abaixo)
+  specs/              — os 8 testes, um por arquivo (lista em "Testes da suíte", abaixo)
   pageobjects/        — Page Object Model
     BasePage.ts       — base com utilitários de scroll, espera e debug
     BuscaPage.ts

@@ -57,6 +57,7 @@ automação do app e não tem data de término. Cada melhoria entra aqui como um
 | GitHub Pages: vídeo só no relatório do run mais recente; os anteriores ficam sem vídeo (`plans/2026-12-02-pages-video-so-no-ultimo-run.md`) | ✅ rodado no CI Run #68 (2026-12-02): Pages com 2,81 GB, deploy ok |
 | Preço mínimo de R$ 29,90 nos testes de compra (`02`, `03`, `07`) (`plans/2026-12-03-teste-pagamento-carteira.md`) | ✅ no código (2026-12-03), não rodado |
 | Teste de pagamento com carteira digital, `07-carteira-digital` (Google Pay / Apple Pay, até o Resumo) (`plans/2026-12-03-teste-pagamento-carteira.md`) | ✅ passou no AVD (2026-12-03, Android 1.24.1/567, 4m05s); iOS e CI não rodados |
+| Teste do Advisor, `08-advisor` (aviso deslogado, conversa, look, peça na Mochila, histórico) (`plans/2026-12-03-teste-advisor.md`, Parte B) | ✅ passou no AVD (2026-12-03, Android 1.24.1/567, 7m56s); iOS e CI não rodados. Parte A (onboarding do Advisor no `04`) aguarda aprovação |
 
 ### Melhoria — Coleção Especial até o destino do link (Marcio, 2026-11-06)
 

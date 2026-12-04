@@ -48,7 +48,7 @@ describe('Compra', () => {
         const inicioEmail = user.split('@')[0];
 
         configurarFechadorDeBanner(() => homePage.fechaBanner());
-        await rotularTeste('compra-pix');
+        await rotularTeste('compra-pix', 'Jornada completa de compra com Pix');
 
         let precoCamiseta = 0;
         let precoCamisa = 0;
