@@ -861,6 +861,14 @@ export class CheckoutPage extends BasePage {
     // (captures-2026-10-09-build500, 61-62); a Mochila vazia mostra o `status-alert-icon` (62).
     // Chamado no fim do teste e na limpeza depois de uma falha, para a conta não acumular produtos
     // entre execuções. Erro nomeado se sobrar produto.
+    // Número da aba da Mochila: "Backpack, 2" (Android) / "Backpack 2" (iOS); sem número = 0. Soma as unidades,
+    // não os cards. Mesmo rótulo que o AdvisorPage.contadorDaMochila lê.
+    private async contadorDaAbaMochila(): Promise<number> {
+        const rotulo = (await $(seletorTestId('tab-bag')).getAttribute(IOS ? 'label' : 'content-desc').catch(() => '')) || '';
+        const m = rotulo.match(/(\d+)/);
+        return m ? Number(m[1]) : 0;
+    }
+
     async esvaziarMochila() {
         const card = CARD_MOCHILA;
         const remover = seletorTestId('wake-remove-item');
@@ -891,9 +899,14 @@ export class CheckoutPage extends BasePage {
         // Reconta a cada volta e no fim. Logo depois do toque em remover, a contagem pode vir 0 por um instante
         // enquanto o app redesenha a lista: no CI Run #58 (2026-11-19, iOS 1.23.1, iPhone 15 Pro Max e 14 Pro Max)
         // a versão que reaproveitava essa contagem deu a Mochila por vazia com 1 produto nela. Nas duas plataformas.
+        // Com a Mochila rolada, um card fora da tela pode não estar na árvore: no CI Run #71 (S23+, 1.24.1/567) e no
+        // #70 (S26 Ultra) o toque removeu a camiseta (vídeo: "Finish purchase (3)" → "(2)"), o card da calça entrou
+        // na árvore no lugar e a contagem por cards ficou 1 → falha falsa. Agora a remoção vale se cair a contagem de
+        // cards OU o número da aba da Mochila, e a Mochila só é dada por vazia com os dois em 0. Nas duas plataformas.
         for (let i = 0; i < 10; i++) {
             const antes = await $$(card).length;
-            if (antes === 0) break;
+            const abaAntes = await this.contadorDaAbaMochila();
+            if (antes === 0 && abaAntes === 0) break;
 
             await this.fechaBanner();
             // Toca num remover VISÍVEL; se nenhum estiver (Mochila rolada), arrasta para o topo e tenta de novo.
@@ -911,18 +924,21 @@ export class CheckoutPage extends BasePage {
             if (alvo) await alvo.click();
             else await $(remover).click();
             const removeu = await driver
-                .waitUntil(async () => (await $$(card).length) < antes, { timeout: 15000, interval: 500 })
+                .waitUntil(async () =>
+                    (await $$(card).length) < antes || (await this.contadorDaAbaMochila()) < abaAntes,
+                    { timeout: 15000, interval: 500 })
                 .then(() => true)
                 .catch(() => false);
             if (!removeu) {
-                throw new Error(`Esvaziar Mochila: o toque em remover (wake-remove-item) não tirou o produto em 15s (${antes} na Mochila).`);
+                throw new Error(`Esvaziar Mochila: o toque em remover (wake-remove-item) não tirou o produto em 15s (${antes} card(s) na árvore, aba da Mochila com ${abaAntes}).`);
             }
-            console.log(`🗑 Produto removido da Mochila (restam ${antes - 1})`);
+            console.log(`🗑 Produto removido da Mochila (cards ${antes} → ${await $$(card).length}, aba ${abaAntes} → ${await this.contadorDaAbaMochila()})`);
         }
 
         const sobrou = await $$(card).length;
-        if (sobrou > 0) {
-            throw new Error(`Esvaziar Mochila: ainda há ${sobrou} produto(s) depois de 10 remoções.`);
+        const sobrouNaAba = await this.contadorDaAbaMochila();
+        if (sobrou > 0 || sobrouNaAba > 0) {
+            throw new Error(`Esvaziar Mochila: ainda há produto depois de 10 remoções (${sobrou} card(s) na árvore, aba da Mochila com ${sobrouNaAba}).`);
         }
         console.log('✅ Mochila vazia');
     }

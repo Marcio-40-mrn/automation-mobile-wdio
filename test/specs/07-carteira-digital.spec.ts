@@ -12,6 +12,7 @@ import {
     anexarCrashDoAppSeFechou,
     configurarFechadorDeBanner,
     limparLogDeCrash,
+    registrarAvisoNoRelatorio,
     rotularTeste,
     step,
 } from "../utils/allure-helpers";
@@ -26,7 +27,9 @@ import allure from '@wdio/allure-reporter';
 //       Android development: liga o googlePayEnabled (vem desligado e o pm clear desfaz);
 //       iOS development: o Apple Pay vem ligado; se não estiver na lista de Pagamento, o teste vai ao Painel,
 //         liga o applePayEnabled e volta ao checkout (o Switch do iOS não mostra o estado: sempre value="0");
-//       production (sem Painel), nas duas: nada a ligar; sem a carteira na lista, falha com erro nomeado.
+//       production (sem Painel): nada a ligar.
+//       Sem a carteira na lista: no iOS (Apple Pay) só AVISA e encerra o teste (Marcio, 2026-12-04); no
+//         Android (Google Pay) falha com erro nomeado.
 //   - Preço mínimo de R$ 29,90 no produto (Marcio, 2026-12-03).
 //   - Onboarding aceitando as permissões (o caminho mais curto, como o 02), sem o teste de e-mail inválido e
 //     sem o print separado do rodapé do Menu: o print do fim do Menu sai no passo do Painel.
@@ -141,7 +144,16 @@ describe('Compra', () => {
                 const motivo = profileDevelopment === false
                     ? 'o build não tem Painel de controle (profile production), então a flag não pôde ser ligada'
                     : 'mesmo com a flag ligada no Painel de controle';
-                throw new Error(`Pagamento: o ${carteira} não está na lista de métodos: ${motivo}.`);
+                const mensagem = `Pagamento: o ${carteira} não está na lista de métodos: ${motivo}.`;
+                if (IOS) {
+                    // iOS: Apple Pay ausente só NOTIFICA (Marcio, 2026-12-04, depois do CI Run #71, em que
+                    // faltou nos 5 iPhones). O print da lista já foi anexado pelo carteiraNaLista(); o
+                    // teste termina aqui, sem seleção nem Resumo. No Android o Google Pay ausente continua
+                    // falha (a ordem foi só para o Apple Pay).
+                    registrarAvisoNoRelatorio('Aviso — Apple Pay fora da lista de Pagamento', `⚠ ${mensagem} Teste encerrado sem chegar ao Resumo.`);
+                    return;
+                }
+                throw new Error(mensagem);
             }
 
             await step('checkoutPage.selecionarCarteira()', async () => {

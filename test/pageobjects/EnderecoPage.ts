@@ -4,6 +4,7 @@ import {
 } from "./BasePage";
 import { driver, $, $$ } from '@wdio/globals'
 import { anexarPrint } from "../utils/allure-helpers";
+import allure from '@wdio/allure-reporter';
 
 // Cadastro e edição de endereço, a partir do checkout de uma conta nova.
 // Android 1.23.1/559: drafts 16 e 39 (`captures-2026-11-23-build559-endereco/`).
@@ -211,6 +212,15 @@ export class EnderecoPage extends BasePage {
             if (!(await scrollUntilVisibleParaCima(campo, 4))) {
                 await scrollUntilVisible(campo, 4);
             }
+        }
+        // CI Runs #63, #64, #67, #70 e #71 (S23+ e S26 Ultra, Android 1.23.3/1.24.1): depois do CEP inválido o
+        // formulário ficou sem Complemento/Destinatário (área em branco abaixo do Bairro) e as rolagens não moveram
+        // a tela (vídeo do S23+ #71). Sem o campo depois das rolagens: print + árvore anexados, para provar se o
+        // nó existe na árvore, e erro nomeado (antes: "still not displayed after 20000ms", sem árvore).
+        if (!(await campo.waitForDisplayed({ timeout: 5000 }).then(() => true).catch(() => false))) {
+            await anexarPrint(`Endereço — ${id} não apareceu`);
+            allure.addAttachment(`Endereço — árvore da tela (sem ${id})`, await driver.getPageSource(), 'text/xml');
+            throw new Error(`Endereço: o campo ${id} não apareceu na tela depois de rolar o formulário para cima e para baixo (print e árvore anexados).`);
         }
         await this.waitForElement(campo);
         await campo.click();

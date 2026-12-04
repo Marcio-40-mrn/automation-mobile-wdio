@@ -2,6 +2,7 @@ import { BasePage, seletorTestId, seletorIdsAndroid } from "./BasePage";
 import { CARD_MOCHILA } from "./CheckoutPage";
 import { driver, $, $$ } from '@wdio/globals'
 import { anexarPrint } from "../utils/allure-helpers";
+import allure from '@wdio/allure-reporter';
 
 // Aramis Advisor (personal shopper com IA). Plano: .planning/plans/2026-12-03-teste-advisor.md (Parte B,
 // aprovada pelo Marcio em 2026-12-03). Ids dos drafts android/45 (1.23.3/563) e ios/52 (1.23.3/409), os
@@ -146,9 +147,21 @@ export class AdvisorPage extends BasePage {
 
     private async passarOnboardingSemValidar() {
         console.log('ℹ Onboarding do Advisor apareceu (conta que nunca o fez): escolhendo o 1º de cada, sem validar');
+        // CI Run #71 (iOS 1.24.1/414, 4 iPhones): a busca única, ~0,4 s depois do `size-step`, voltou vazia com os
+        // tamanhos na tela (print). Agora espera até 15 s por grupo e, se não achar, anexa a árvore da tela para
+        // mostrar como os tamanhos aparecem no iOS (o onboarding do Advisor nunca foi capturado no iOS, draft ios/52).
         for (const grupo of ['shirt', 'pants', 'shoes']) {
-            const chip = await this.primeiroVisivel(comPrefixo(`personal-shopper-size-${grupo}-chip-`));
-            if (!chip) throw new Error(`Onboarding do Advisor: nenhum tamanho de ${grupo} visível.`);
+            const prefixo = `personal-shopper-size-${grupo}-chip-`;
+            let chip = await this.primeiroVisivel(comPrefixo(prefixo));
+            for (const limite = Date.now() + 15000; !chip && Date.now() < limite;) {
+                await driver.pause(1000);
+                chip = await this.primeiroVisivel(comPrefixo(prefixo));
+            }
+            if (!chip) {
+                await anexarPrint(`Advisor — onboarding sem tamanho de ${grupo}`);
+                allure.addAttachment(`Advisor — árvore do onboarding (sem ${prefixo}*)`, await driver.getPageSource(), 'text/xml');
+                throw new Error(`Onboarding do Advisor: nenhum tamanho de ${grupo} (${prefixo}*) visível em 15s.`);
+            }
             await chip.click();
             await driver.pause(500);
         }
@@ -164,7 +177,7 @@ export class AdvisorPage extends BasePage {
     }
 
     // Conversa até os looks: 1ª sugestão visível → "digitando"/composer bloqueado → resposta do Advisor →
-    // opção de pergunta (quantas o Advisor fizer, até 3) → "Generate options" (`view-looks-*`).
+    // opção de pergunta (quantas o Advisor fizer, até 6) → "Generate options" (`view-looks-*`).
     async conversarAteOsLooks() {
         const sugestao = await this.primeiroVisivel(comPrefixo('personal-shopper-chat-suggestion-'));
         if (!sugestao) {
@@ -197,14 +210,17 @@ export class AdvisorPage extends BasePage {
 
         const verLooks = comPrefixo('personal-shopper-chat-view-looks-');
         const opcao = seletorTestId('personal-shopper-chat-question-option-0');
-        for (let rodada = 1; rodada <= 3; rodada++) {
+        // Até 6 perguntas (era 3). CI Run #71, S23 Ultra (Android 1.24.1/567): depois da 3ª opção tocada o laço
+        // acabou com a IA ainda digitando (print com "•••"), e o teste desistiu em ~9 s.
+        const iaLivre = async () =>
+            (await $(composer).isEnabled().catch(() => false)) &&
+            !(await $(seletorTestId('personal-shopper-chat-typing')).isDisplayed().catch(() => false));
+        for (let rodada = 1; rodada <= 6; rodada++) {
             const proximo = await driver
                 .waitUntil(async () => {
                     if ((await this.ultimoVisivel(verLooks)) !== null || (await $(opcao).isDisplayed().catch(() => false))) return true;
                     // IA já respondeu (composer liberado, sem "digitando") e nada na tela: o botão pode estar abaixo.
-                    const livre = (await $(composer).isEnabled().catch(() => false)) &&
-                        !(await $(seletorTestId('personal-shopper-chat-typing')).isDisplayed().catch(() => false));
-                    if (livre) await this.rolarPecas();
+                    if (await iaLivre()) await this.rolarPecas();
                     return false;
                 }, { timeout: ESPERA_RESPOSTA_IA, interval: 1500 })
                 .then(() => true)
@@ -221,8 +237,14 @@ export class AdvisorPage extends BasePage {
             await driver.pause(1000);
         }
         // Resposta longa empurra o botão dos looks para baixo da tela, fora da árvore (AVD 1.24.1/567, 2026-12-03:
-        // apareceu com 1 rolagem do chat): rola até ele (até 4 arrastos).
+        // apareceu com 1 rolagem do chat): rola até ele (até 4 arrastos). Antes, se a IA ainda está digitando,
+        // espera ela terminar (até ESPERA_RESPOSTA_IA), para não rolar e desistir no meio da resposta.
         let botao = await this.ultimoVisivel(verLooks);
+        if (!botao && !(await iaLivre())) {
+            console.log('⌛ Advisor ainda respondendo depois das opções; esperando terminar antes de procurar os looks');
+            await driver.waitUntil(iaLivre, { timeout: ESPERA_RESPOSTA_IA, interval: 1500 }).catch(() => undefined);
+            botao = await this.ultimoVisivel(verLooks);
+        }
         for (let i = 0; i < 4 && !botao; i++) {
             await this.rolarPecas();
             await driver.pause(1000);
@@ -315,7 +337,10 @@ export class AdvisorPage extends BasePage {
                 if (/-size-look-\d+-piece-\d+$/.test(id) && (await el.isDisplayed().catch(() => false))) { botao = el; break; }
             }
             if (botao) break;
-            if (!IOS) await this.rolarPecas();
+            // Rola nas duas plataformas (até 2026-12-04 só no Android). CI Run #71, iPhone 14 (iOS 1.24.1/414): as
+            // 50 buscas voltaram vazias com a foto do look ocupando a tela e as peças abaixo dela (print); no iOS
+            // as peças provavelmente só entram na árvore depois de rolar, como no Android (não provado no iOS).
+            await this.rolarPecas();
             await driver.pause(3000);
         }
         if (!botao) {
@@ -408,11 +433,26 @@ export class AdvisorPage extends BasePage {
             await anexarPrint('Advisor — View bag não alcançado');
             throw new Error('Advisor: o "View bag" (personal-shopper-look-items-view-bag) não apareceu depois de rolar a lista de peças.');
         }
-        await this.fechaBanner();
-        await (await $(verMochila)).click();
-        if (!(await this.visivel(CARD_MOCHILA, 20000))) {
+        // CI Run #71 (Android 1.24.1/567): no S23+, S25 Ultra e S26 Ultra o toque caiu 0,2–0,3 s depois do Add e
+        // não abriu a Mochila (print 20 s depois: look na tela, "View bag (1)"); no S24 Ultra e S24+, que passaram,
+        // o toque foi 1,2 s depois. Causa provável, não provada: o botão ainda se redesenhando depois do Add.
+        // Agora: espera 1,5 s antes do toque e, se a Mochila não abrir em 10 s com o "View bag" ainda na tela,
+        // toca mais uma vez (2 toques no máximo).
+        await driver.pause(1500);
+        let abriu = false;
+        for (let toque = 1; toque <= 2 && !abriu; toque++) {
+            await this.fechaBanner();
+            await (await $(verMochila)).click();
+            abriu = await this.visivel(CARD_MOCHILA, toque === 1 ? 10000 : 15000);
+            if (!abriu && toque === 1) {
+                if (!(await $(verMochila).isDisplayed().catch(() => false))) break;
+                await anexarPrint('Advisor — 1º toque no View bag sem efeito');
+                console.log('⚠ Advisor: o 1º toque no "View bag" não abriu a Mochila em 10s; tocando mais uma vez');
+            }
+        }
+        if (!abriu) {
             await anexarPrint('Advisor — View bag não abriu a Mochila');
-            throw new Error('Advisor: o "View bag" (personal-shopper-look-items-view-bag) não abriu a Mochila com produto em 20s.');
+            throw new Error('Advisor: o "View bag" (personal-shopper-look-items-view-bag) não abriu a Mochila com produto (até 2 toques: 10s + 15s).');
         }
         console.log('🎒 Mochila aberta pelo look');
     }
