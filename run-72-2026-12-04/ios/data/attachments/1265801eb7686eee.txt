@@ -1,0 +1,4 @@
+Conta: marciorocha@maildrop.cc
+advisorEnabled ligado pelo teste: sim
+Tamanho gravado na peça: 58
+Mochila depois do Add: 466329 Size 58 x1

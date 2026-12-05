@@ -1,0 +1,7 @@
+Carteira: Apple Pay
+Profile: development (Painel presente)
+Preço calça (lido na PDP): 499.9 (mínimo 29.9)
+Itens na Mochila: 1
+Total no botão da tela de pagamento: não lido
+Parcela marcada (1x) no Pagamento: não lida | no Resumo: não lida
+Resumo: não lido

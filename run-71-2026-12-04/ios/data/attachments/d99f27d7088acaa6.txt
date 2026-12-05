@@ -1,0 +1,4 @@
+Conta: qatest100@maildrop.cc
+advisorEnabled ligado pelo teste: sim
+Tamanho gravado na peça: não lido
+Mochila depois do Add: não lida

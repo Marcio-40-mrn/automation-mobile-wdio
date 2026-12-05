@@ -1,0 +1,14 @@
+Device: Samsung Galaxy S23 Ultra
+E-mail: informatica.mrn+cadastro-samsung-galaxy-s23-u-mx9c8v6x-uibs@gmail.com
+Nome: Teste
+Sobrenome: Automacao
+CPF: 175.727.965-24
+Nascimento: 06/06/1982
+Telefone: (11) 91536-4290
+Senha: Aramis@FBMV9a
+Conta criada: sim (finalizar saiu da etapa 2)
+Destinatário do endereço: Teste Automacao
+Número: 1000 → 1001
+CEP inválido: 00000000
+CEP válido: 01310100
+CEP editado: 01226030

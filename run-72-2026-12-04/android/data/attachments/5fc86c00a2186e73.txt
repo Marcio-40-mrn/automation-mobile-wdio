@@ -1,0 +1,4 @@
+Conta: informatica.mrn+qa110@gmail.com
+advisorEnabled ligado pelo teste: sim
+Tamanho gravado na peça: 52M
+Mochila depois do Add: 443568 Size 52M x1

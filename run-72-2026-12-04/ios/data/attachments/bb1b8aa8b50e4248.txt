@@ -1,0 +1,14 @@
+Device: Apple iPhone 14 Pro Max
+E-mail: informatica.mrn+cadastro-apple-iphone-14-pro-mx9a8hp2-54m6@gmail.com
+Nome: Teste
+Sobrenome: Automacao
+CPF: 548.413.638-58
+Nascimento: 23/09/1990
+Telefone: (11) 96730-9579
+Senha: Aramis@CNNW8a
+Conta criada: sim (finalizar saiu da etapa 2)
+Destinatário do endereço: Teste Automacao
+Número: 1000 → 1001
+CEP inválido: 00000000
+CEP válido: 01310100
+CEP editado: 01226030

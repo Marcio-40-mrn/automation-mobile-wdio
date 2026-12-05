@@ -1,0 +1,4 @@
+Conta: informatica.mrn+qa110@gmail.com
+advisorEnabled ligado pelo teste: sim
+Tamanho gravado na peça: UN
+Mochila depois do Add: não lida

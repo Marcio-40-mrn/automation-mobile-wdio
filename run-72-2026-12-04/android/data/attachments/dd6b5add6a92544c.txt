@@ -1,0 +1,4 @@
+Conta: informatica.mrn+qa120@gmail.com
+advisorEnabled ligado pelo teste: sim
+Tamanho gravado na peça: GG
+Mochila depois do Add: 542449 Size GG x1
