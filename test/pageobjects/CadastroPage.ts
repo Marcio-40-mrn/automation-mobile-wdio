@@ -196,6 +196,34 @@ export class CadastroPage extends BasePage {
         return chegou();
     }
 
+    // iPhone de tela grande (Remote Access, 440x956, 1.24.1, 2026-12-04): depois do telefone o teclado
+    // numérico (sem Return) começa em y 652 e o `create-account-submit` fica em y 669, atrás dele; os 2
+    // toques do `tocarAteAvancar` caem no teclado e a etapa 2 não abre (scratchpad cap. 29). O formulário
+    // não tem área livre com id: o toque vai a 50% da largura e 20% da altura da janela (logo/instrução
+    // do topo), como FRAÇÃO, e só quando o botão está coberto. Validado na sessão: o teclado fechou e a
+    // conta foi criada. Exceção de coordenada registrada na tabela do REQUIREMENTS.md (Marcio, 2026-12-04).
+    // Android não muda: lá o `fecharTeclado` (hideKeyboard) já resolve.
+    private async descobrirBotaoAtrasDoTecladoIOS(id: string) {
+        const teclado = '-ios class chain:**/XCUIElementTypeKeyboard';
+        if (!(await $(teclado).isExisting().catch(() => false))) return;
+        const botao = await $(seletorTestId(id));
+        if (!(await botao.isExisting().catch(() => false))) return;
+        const b = await driver.getElementRect(await botao.elementId);
+        const tec = await driver.getElementRect(await $(teclado).elementId);
+        if (b.y + b.height <= tec.y) return;
+        const janela = await driver.getWindowRect();
+        console.log(`⌨ ${id} atrás do teclado (botão y ${Math.round(b.y)}, teclado y ${Math.round(tec.y)}): toque a 20% da altura para fechar o teclado`);
+        await this.tocarPonto(janela.width * 0.5, janela.height * 0.2);
+        const fechou = await driver.waitUntil(async () => !(await $(teclado).isExisting().catch(() => false)),
+            { timeout: 5000, interval: 500 }).then(() => true).catch(() => false);
+        if (!fechou) {
+            allure.addAttachment(`Criar Conta — teclado não fechou (${id})`, Buffer.from(await driver.takeScreenshot(), 'base64'), 'image/png');
+            allure.addAttachment(`Criar Conta — árvore (${id})`, await driver.getPageSource(), 'text/xml');
+            throw new Error(`Criar Conta (iOS): ${id} atrás do teclado e o toque a 20% da altura da janela não fechou o teclado em 5s.`);
+        }
+        await driver.pause(1000);
+    }
+
     // ---------- Android ----------
 
     // Mensagem de erro do campo, SEM id e sem texto (regra: o teste não valida texto): o TextView
@@ -364,6 +392,7 @@ export class CadastroPage extends BasePage {
             ? () => $(seletorTestId(ID_FINALIZAR)).isExisting().catch(() => false)
             : () => $(seletorTestId(ID_SENHA)).isDisplayed().catch(() => false);
         if (!isIOS()) await this.fecharTeclado();
+        else await this.descobrirBotaoAtrasDoTecladoIOS(ID_ENVIAR_ETAPA1);
         if (!(await this.tocarAteAvancar(ID_ENVIAR_ETAPA1, chegou, 20000))) {
             throw new Error('Etapa 2 (senha) não abriu depois de 2 toques em create-account-submit.');
         }

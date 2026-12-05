@@ -147,9 +147,53 @@ export class AdvisorPage extends BasePage {
 
     private async passarOnboardingSemValidar() {
         console.log('ℹ Onboarding do Advisor apareceu (conta que nunca o fez): escolhendo o 1º de cada, sem validar');
-        // CI Run #71 (iOS 1.24.1/414, 4 iPhones): a busca única, ~0,4 s depois do `size-step`, voltou vazia com os
-        // tamanhos na tela (print). Agora espera até 15 s por grupo e, se não achar, anexa a árvore da tela para
-        // mostrar como os tamanhos aparecem no iOS (o onboarding do Advisor nunca foi capturado no iOS, draft ios/52).
+        if (IOS) await this.escolherTamanhosDoOnboardingIOS();
+        else await this.escolherTamanhosDoOnboardingAndroid();
+        await (await $(seletorTestId('personal-shopper-size-continue'))).click();
+        if (!(await this.visivel(seletorTestId('personal-shopper-palette-step'), 10000))) {
+            throw new Error('Onboarding do Advisor: a etapa da paleta (personal-shopper-palette-step) não abriu em 10s.');
+        }
+        const paleta = await this.primeiroVisivel(comPrefixo('personal-shopper-palette-item-'));
+        if (!paleta) throw new Error('Onboarding do Advisor: nenhuma paleta visível.');
+        await paleta.click();
+        await driver.pause(500);
+        await (await $(seletorTestId('personal-shopper-palette-continue'))).click();
+    }
+
+    // iOS: os tamanhos NÃO existem na árvore XCUITest. Provado no Remote Access em 2026-12-04 (1.24.1, conta nova):
+    // `personal-shopper-size-step` sem filhos (class chain = 0) e nenhum nó por label ("PP", "M", "38") nem por
+    // `name BEGINSWITH "personal-shopper-size-"` além do step e do Continue; o X (`onboarding-close`) só adia, o
+    // onboarding volta na aba. Toque ancorado no rect do `size-step` (não na janela), no 1º tamanho de cada fileira:
+    // +47 pt à direita e +223/+335/+446 pt abaixo do topo do step — iguais no iPhone 13 (CI Run #72, step y=153) e no
+    // aparelho do Remote Access (440x956, step y=168). Efeito validado pelo Continue: label "Select the 3/2/1
+    // remaining" → habilita. Exceção de coordenada (sem elemento na árvore): tabela do REQUIREMENTS.md.
+    private async escolherTamanhosDoOnboardingIOS() {
+        const step = await $(seletorTestId('personal-shopper-size-step'));
+        const continuar = await $(seletorTestId('personal-shopper-size-continue'));
+        await driver.pause(1500);
+        const r = await step.getLocation();
+        for (const [grupo, dy] of [['shirt', 223], ['pants', 335], ['shoes', 446]] as const) {
+            const antes = await continuar.getAttribute('label').catch(() => '');
+            await driver.action('pointer')
+                .move({ x: Math.round(r.x + 47), y: Math.round(r.y + dy) })
+                .down().pause(80).up().perform();
+            const mudou = await driver
+                .waitUntil(async () => (await continuar.getAttribute('label').catch(() => antes)) !== antes, { timeout: 5000, interval: 300 })
+                .then(() => true).catch(() => false);
+            if (!mudou) {
+                await anexarPrint(`Advisor — onboarding: toque no tamanho de ${grupo} sem efeito`);
+                allure.addAttachment(`Advisor — árvore do onboarding (${grupo})`, await driver.getPageSource(), 'text/xml');
+                throw new Error(`Onboarding do Advisor (iOS): o toque no 1º tamanho de ${grupo} (size-step +47/+${dy} pt) não mudou o Continue em 5s.`);
+            }
+        }
+        if (!(await continuar.isEnabled().catch(() => false))) {
+            await anexarPrint('Advisor — onboarding: Continue desabilitado');
+            throw new Error('Onboarding do Advisor (iOS): Continue (personal-shopper-size-continue) desabilitado depois dos 3 tamanhos.');
+        }
+        console.log('📏 Onboarding do Advisor: 3 tamanhos escolhidos (iOS, toque ancorado no size-step)');
+    }
+
+    private async escolherTamanhosDoOnboardingAndroid() {
         for (const grupo of ['shirt', 'pants', 'shoes']) {
             const prefixo = `personal-shopper-size-${grupo}-chip-`;
             let chip = await this.primeiroVisivel(comPrefixo(prefixo));
@@ -165,15 +209,6 @@ export class AdvisorPage extends BasePage {
             await chip.click();
             await driver.pause(500);
         }
-        await (await $(seletorTestId('personal-shopper-size-continue'))).click();
-        if (!(await this.visivel(seletorTestId('personal-shopper-palette-step'), 10000))) {
-            throw new Error('Onboarding do Advisor: a etapa da paleta (personal-shopper-palette-step) não abriu em 10s.');
-        }
-        const paleta = await this.primeiroVisivel(comPrefixo('personal-shopper-palette-item-'));
-        if (!paleta) throw new Error('Onboarding do Advisor: nenhuma paleta visível.');
-        await paleta.click();
-        await driver.pause(500);
-        await (await $(seletorTestId('personal-shopper-palette-continue'))).click();
     }
 
     // Conversa até os looks: 1ª sugestão visível → "digitando"/composer bloqueado → resposta do Advisor →
