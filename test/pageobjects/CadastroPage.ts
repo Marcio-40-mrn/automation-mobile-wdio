@@ -57,8 +57,49 @@ const POSICAO_IOS: Record<CampoCadastro, number> = {
     email: 1, firstName: 2, lastName: 3, document: 4, birthDate: 5, phone: 6,
 };
 const PAUSA_TECLA_IOS = 260;
+// No vídeo do AVD (Android 1.24.2, 2026-12-05) o modal abriu ~4 s depois de o e-mail perder o foco.
+const ESPERA_MODAL_EMAIL = 10000;
 
 export class CadastroPage extends BasePage {
+
+    // true depois de digitar no e-mail, até o e-mail perder o foco e o modal da verificação ser tratado.
+    private verificacaoDoEmailPendente = false;
+
+    // Modal "Erro ao verificar email" (Android 1.24.2/574 e iOS 1.24.2/422, CI Run #73; Android no AVD,
+    // 2026-12-05): ao perder o foco, o e-mail é consultado no servidor e o app abre um modal com OK por
+    // cima do formulário. COMPORTAMENTO ESPERADO do app (Marcio, 2026-12-05): o teste toca em OK e segue.
+    // Mesma regra nas duas plataformas: chamado logo depois do toque que tira o foco do e-mail (Android:
+    // `validarErroNoCampo`; iOS: o toque no campo seguinte, em `focarCampoIOS`, porque no iOS a mensagem
+    // é lida sem tirar o foco). Seletor: o modal genérico do app, `alert-modal` + `alert-modal-confirm`.
+    // CONFERIDO no Android 1.24.2/574 (AVD, Appium, 2026-12-05): o modal abriu 4,1 s ("abc") e 3,8 s
+    // (e-mail válido) depois do toque no Nome; com ele aberto a mensagem do campo dá isDisplayed=false,
+    // depois do OK dá true. iOS: mesmo id no login recusado e no estoque, NÃO conferido neste modal.
+    // Sem modal em 10 s, anexa a árvore e segue.
+    private async fecharModalDaVerificacaoDoEmail(): Promise<boolean> {
+        if (!this.verificacaoDoEmailPendente) return false;
+        this.verificacaoDoEmailPendente = false;
+        const modal = seletorTestId('alert-modal');
+        const abriu = await $(modal).waitForDisplayed({ timeout: ESPERA_MODAL_EMAIL }).then(() => true).catch(() => false);
+        if (!abriu) {
+            console.log(`ℹ E-mail fora de foco: o modal da verificação do e-mail não abriu em ${ESPERA_MODAL_EMAIL / 1000}s`);
+            allure.addAttachment('Criar Conta — árvore depois de sair do e-mail (sem modal)', await driver.getPageSource(), 'text/xml');
+            return false;
+        }
+        allure.addAttachment('Criar Conta — modal da verificação do e-mail',
+            Buffer.from(await driver.takeScreenshot(), 'base64'), 'image/png');
+        await (await $(seletorTestId('alert-modal-confirm'))).click();
+        const fechou = await driver
+            .waitUntil(async () => !(await $(modal).isDisplayed().catch(() => false)), { timeout: 10000, interval: 500 })
+            .then(() => true)
+            .catch(() => false);
+        if (!fechou) {
+            allure.addAttachment('Criar Conta — árvore com o modal do e-mail', await driver.getPageSource(), 'text/xml');
+            throw new Error('Criar Conta: o modal da verificação do e-mail (alert-modal) não fechou depois do OK (alert-modal-confirm).');
+        }
+        console.log('✅ Modal da verificação do e-mail fechado pelo OK');
+        await driver.pause(1000);
+        return true;
+    }
 
     // ---------- iOS ----------
 
@@ -127,6 +168,10 @@ export class CadastroPage extends BasePage {
             }
             const pontoAntes = tecladoAberto && await this.teclaPontoNaTelaIOS();
             await this.tocarPonto(caixa.x + caixa.width - 40, caixa.y + caixa.height / 2);
+            if (posicao !== POSICAO_IOS.email && await this.fecharModalDaVerificacaoDoEmail()) {
+                console.log(`↻ Campo nº ${posicao}: o modal do e-mail tirou o foco — tocando de novo`);
+                continue;
+            }
             if (!(await $(teclado).waitForExist({ timeout: 5000 }).then(() => true).catch(() => false))) {
                 console.log(`⚠ Toque ${tentativa}/3 no campo nº ${posicao} não abriu o teclado`);
                 continue;
@@ -304,6 +349,7 @@ export class CadastroPage extends BasePage {
         } else {
             await this.digitar(ID_CAMPO[campo], valor);
         }
+        if (campo === 'email') this.verificacaoDoEmailPendente = true;
         console.log(`⌨ ${campo}: "${valor}"`);
     }
 
@@ -328,6 +374,7 @@ export class CadastroPage extends BasePage {
         }
         await (await $(seletorTestId(ID_CAMPO[outro]))).click();
         await driver.pause(1000);
+        await this.fecharModalDaVerificacaoDoEmail();
 
         const apareceu = await $(this.seletorErro(campo))
             .waitForDisplayed({ timeout: comErro ? 5000 : 2000 })

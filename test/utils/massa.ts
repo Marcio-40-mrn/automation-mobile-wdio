@@ -3,7 +3,7 @@
 
 // Normaliza o rótulo do device para caber na parte local de um e-mail: minúsculas, só
 // [a-z0-9-], sem hífens repetidos nem nas pontas, no máximo `max` caracteres.
-function normalizarDevice(device: string, max = 20): string {
+export function normalizarDevice(device: string, max = 20): string {
     const limpo = device
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '-')
@@ -45,15 +45,18 @@ export function gerarCpf(): string {
     return n.join('');
 }
 
-// Cadastro novo. E-mail no padrão do Marcio, `informatica.mrn+{texto}@gmail.com`, com
-// `{texto}` = `cadastro-` + device normalizado + timestamp (base 36) + sufixo aleatório: único por
-// execução e por device, e nunca casa com as contas do CI (`qa`/`test` + número).
+// Cadastro novo. E-mail CURTO (ordem do Marcio, 2026-12-05, app 1.24.2/574): `informatica.mrn+{ddmm}{código}@gmail.com`,
+// com dia/mês do run + sufixo aleatório de 4 caracteres (base 36). O formato longo (`cadastro-` + device + timestamp)
+// foi trocado para testar se o modal "Erro ao verificar email" do 1.24.2 depende do tamanho do e-mail.
+// O device continua no Allure (conta do teste), não no e-mail. Nunca casa com as contas do CI (`qa`/`test` + número).
 // Senha cumpre as regras do app (cap. 24–28): 8+ caracteres, maiúscula, número e especial.
 // Nascimento entre 1970 e 1999 (maior de idade; dia até 28 para nunca cair em data inexistente).
 export function gerarDadosCadastro(device: string): DadosCadastro {
-    const instante = Date.now().toString(36);
+    void device;
+    const hoje = new Date();
+    const diaMes = String(hoje.getDate()).padStart(2, '0') + String(hoje.getMonth() + 1).padStart(2, '0');
     const sufixo = Math.random().toString(36).slice(2, 6).padEnd(4, '0');
-    const email = `informatica.mrn+cadastro-${normalizarDevice(device)}-${instante}-${sufixo}@gmail.com`;
+    const email = `informatica.mrn+${diaMes}${sufixo}@gmail.com`;
 
     const cpf = gerarCpf();
     const dois = (v: number) => String(v).padStart(2, '0');
