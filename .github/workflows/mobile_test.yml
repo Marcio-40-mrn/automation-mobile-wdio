@@ -297,7 +297,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: allure-results-${{ github.run_number }}
+          name: videos-android-${{ github.run_number }}
           path: allure-results/
           if-no-files-found: warn
           retention-days: 30
@@ -696,7 +696,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: allure-results-ios-${{ github.run_number }}
+          name: videos-ios-${{ github.run_number }}
           path: allure-results/
           if-no-files-found: warn
           retention-days: 30
@@ -716,7 +716,8 @@ jobs:
       group: reports-publish
       cancel-in-progress: false
     # Quantas execuções ficam publicadas na branch reports (as N mais recentes).
-    # Só a mais recente mantém os vídeos; as anteriores ficam sem (strip_old_videos).
+    # Nenhuma tem vídeo (strip_videos): os vídeos ficam só nos artifacts videos-android-N
+    # e videos-ios-N do run (Marcio, 2026-12-08).
     env:
       REPORTS_KEEP: 3
 
@@ -737,14 +738,14 @@ jobs:
       - name: Download Android allure-results artifact
         uses: actions/download-artifact@v4
         with:
-          name: allure-results-${{ github.run_number }}
+          name: videos-android-${{ github.run_number }}
           path: allure-results-android/
         continue-on-error: true
 
       - name: Download iOS allure-results artifact
         uses: actions/download-artifact@v4
         with:
-          name: allure-results-ios-${{ github.run_number }}
+          name: videos-ios-${{ github.run_number }}
           path: allure-results-ios/
         continue-on-error: true
 
@@ -807,7 +808,7 @@ jobs:
           # Mesmo critério do passo anterior: só gera com resultado de teste real.
           # O single-file embute todos os anexos na memória do Java; com os vídeos dá
           # OutOfMemoryError (Java heap space). Ele é gerado de uma cópia sem os vídeos;
-          # o relatório do Pages (passo anterior) continua com eles.
+          # os vídeos ficam só nos artifacts videos-android-N / videos-ios-N.
           for PLAT in android ios; do
             SRC="allure-results-$PLAT"
             if [ "$(find "$SRC" -name '*-result.json' 2>/dev/null | wc -l)" -gt 0 ]; then
@@ -895,17 +896,17 @@ jobs:
             done <<< "$DIRS"
           }
 
-          # Só o relatório deste run mantém os vídeos. Nos anteriores, os .mp4/.webm são
-          # apagados: o relatório continua com status, passos e prints (Marcio, 2026-12-02).
-          # Motivo: com vídeo em todos, o site passou de 5,5 GB e o deploy do Pages
-          # estourou o tempo (pages build and deployment #63).
-          strip_old_videos() {
+          # Nenhum relatório publicado tem vídeo, nem o deste run: os .mp4/.webm são
+          # apagados de todas as pastas run-*; status, passos e PRINTS ficam (Marcio,
+          # 2026-12-08). Os vídeos ficam só nos artifacts videos-android-N / videos-ios-N
+          # (30 dias). Motivo: com o vídeo só do último run o site ainda chegou a 3,9 GB e
+          # o deploy do Pages estourou o tempo (pages build and deployment #72; antes, #63).
+          strip_videos() {
             local d n
             for d in $(find . -maxdepth 1 -type d -name 'run-*' -printf '%f\n' | sort -V); do
-              [ "$d" = "$RUN_DIR" ] && continue
               n=$(find "$d" -type f \( -name '*.mp4' -o -name '*.webm' \) | wc -l)
               [ "$n" -eq 0 ] && continue
-              echo "Removendo $n vídeo(s) do relatório anterior: $d"
+              echo "Removendo $n vídeo(s) do relatório: $d"
               find "$d" -type f \( -name '*.mp4' -o -name '*.webm' \) -delete
             done
           }
@@ -921,7 +922,7 @@ jobs:
 
             apply_changes
             prune_old_runs
-            strip_old_videos
+            strip_videos
             node ../scripts/generate-report-index.mjs .
             # Remove anexos > 95MB (limite de 100MB por arquivo do GitHub).
             # Exclui .git/ — caso contrário o packfile (>95MB com vídeos acumulados)
@@ -944,6 +945,7 @@ jobs:
             if git push --force origin HEAD:reports; then
               echo "Relatório publicado com sucesso."
               echo "**Publicação:** relatório \`$RUN_DIR\` publicado na branch reports (mantidos os $KEEP mais recentes)." >> "$GITHUB_STEP_SUMMARY"
+              echo "**Vídeos:** fora do site; baixar os artifacts \`videos-android-${{ github.run_number }}\` e \`videos-ios-${{ github.run_number }}\` deste run (30 dias)." >> "$GITHUB_STEP_SUMMARY"
               exit 0
             fi
 

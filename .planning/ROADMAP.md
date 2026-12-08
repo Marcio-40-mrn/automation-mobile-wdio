@@ -21,6 +21,8 @@ Como funciona a cada versão nova (Marcio, 2026-10-21):
 | Android | 1.23.3 | 563 | não conferido no EAS | 2026-11-30 | 563: `captures-2026-11-30-build563-advisor-googlepay/` (drafts 45 Advisor e 46 Google Pay; só essas telas). 1.23.1 (2026-11-18), 557: `captures-2026-11-18-build557-sheet-adicionado/` (draft 14) e `captures-2026-11-18-build557-insiderlayout/` (draft 44); 553: `captures-2026-11-18-build553-link-checkout/` e `captures-2026-11-18-build553-cenarios-40-42/` (`ANALISE-COMPARTILHAR-CARRINHO.md`). Só compartilhar carrinho, sheet "adicionado" e `insiderLayout`; o resto dos drafts segue no 534/530 (`android/00-INDICE.md`) |
 | iOS | 1.23.2 | 408 | não conferido no EAS | 2026-11-24 | `drafts/app-migrado/ios/captures-2026-11-24-endereco/` (Remote Access; só cadastro e edição de endereço, `NOTAS.md`). Compartilhar carrinho segue no 1.23.1/403; o resto dos drafts segue no 377 (`ios/00-INDICE.md`) |
 
+**Últimos builds rodados (sem captura, por isso fora da tabela):** Android 1.24.2/575 e iOS 423, no CI: o `04-criar-conta` com o fechamento do modal "Erro ao verificar email" passou (informado pelo Marcio, 2026-12-08; número do run não conferido). Android 1.24.2/574 production no AVD (2026-12-05 a 12-07). Detalhes no `STATE.md`.
+
 Profile conferido no EAS (API GraphQL `api.expo.dev`, `EXPO_TOKEN`/`EXPO_PROJECT_ID` do `.env`, campo `buildProfile`).
 O Android 1.22.3/514 (production, 2026-10-22) é build de ROLLBACK, não de teste (Marcio, 2026-10-22): não entra
 nesta tabela nem na documentação de elementos.
@@ -54,7 +56,8 @@ automação do app e não tem data de término. Cada melhoria entra aqui como um
 | Pix e cartão até a última tela antes de finalizar, sem criar pedido | ✅ rodado no CI Run #42 (2026-11-05, Android 1.22.9/534): `03` 6/6, `02` 5/6 (falha do S24+ por banner, `STATE.md`); iOS 5/5 iPhones |
 | Coleção Especial: rolar até a parte não visível, tocar no link e validar a tela de destino pelo cabeçalho | ⬜ não iniciado |
 | Sem estoque: próximo tamanho e próximo produto, card a card, nas duas plataformas; Número do endereço com o teclado da Samsung; `share-bag-cta` rolado antes do toque (`plans/2026-11-26-falhas-android-562.md`) | ✅ no código (2026-11-26), não rodado no CI |
-| GitHub Pages: vídeo só no relatório do run mais recente; os anteriores ficam sem vídeo (`plans/2026-12-02-pages-video-so-no-ultimo-run.md`) | ✅ rodado no CI Run #68 (2026-12-02): Pages com 2,81 GB, deploy ok |
+| GitHub Pages: vídeo só no relatório do run mais recente; os anteriores ficam sem vídeo (`plans/2026-12-02-pages-video-so-no-ultimo-run.md`) | ✅ rodado no CI Run #68 (2026-12-02): Pages com 2,81 GB, deploy ok; no Run #75 (2026-12-08) o Pages #72 estourou com 3,92 GB, substituído pela linha seguinte |
+| GitHub Pages sem vídeo nenhum (prints ficam); vídeos só nos artifacts `videos-android-N` / `videos-ios-N` (Pages #72 estourou com 3,92 GB) | ✅ no código (2026-12-08), não rodado no CI |
 | Preço mínimo de R$ 29,90 nos testes de compra (`02`, `03`, `07`) (`plans/2026-12-03-teste-pagamento-carteira.md`) | ✅ no código (2026-12-03), não rodado |
 | Teste de pagamento com carteira digital, `07-carteira-digital` (Google Pay / Apple Pay, até o Resumo) (`plans/2026-12-03-teste-pagamento-carteira.md`) | ✅ passou no AVD (2026-12-03, Android 1.24.1/567, 4m05s); iOS e CI não rodados |
 | Teste do Advisor, `08-advisor` (aviso deslogado, conversa, look, peça na Mochila, histórico) (`plans/2026-12-03-teste-advisor.md`, Parte B) | ✅ passou no AVD (2026-12-03, Android 1.24.1/567, 7m56s); iOS e CI não rodados. Parte A (onboarding do Advisor no `04`) aguarda aprovação |
