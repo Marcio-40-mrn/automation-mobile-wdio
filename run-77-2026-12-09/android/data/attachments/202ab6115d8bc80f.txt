@@ -1,0 +1,14 @@
+Device: Samsung Galaxy S24 Ultra
+E-mail: informatica.mrn+0912t80c@gmail.com
+Nome: Teste
+Sobrenome: Automacao
+CPF: 459.776.253-16
+Nascimento: 25/04/1988
+Telefone: (11) 96292-2077
+Senha: Aramis@KXBG4a
+Conta criada: sim (finalizar saiu da etapa 2)
+Destinatário do endereço: Teste Automacao
+Número: 1000 → 1001
+CEP inválido: 00000000
+CEP válido: 01310100
+CEP editado: 01226030

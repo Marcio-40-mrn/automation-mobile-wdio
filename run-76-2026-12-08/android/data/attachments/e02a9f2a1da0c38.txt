@@ -1,0 +1,7 @@
+Carteira: Google Pay
+Profile: development (Painel presente)
+Preço calça (lido na PDP): 499.9 (mínimo 29.9)
+Itens na Mochila: 1
+Total no botão da tela de pagamento: 516.8
+Parcela marcada (1x) no Pagamento: 516.8 | no Resumo: 516.8
+Resumo — Produtos: 499.9 | Entrega: 16.9 | Descontos: 0 | Total: 516.8

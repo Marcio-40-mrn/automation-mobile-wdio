@@ -1,0 +1,14 @@
+Device: Samsung Galaxy S23+
+E-mail: informatica.mrn+091295er@gmail.com
+Nome: Teste
+Sobrenome: Automacao
+CPF: 036.935.692-66
+Nascimento: 22/02/1977
+Telefone: (11) 90206-4065
+Senha: Aramis@BAAE1a
+Conta criada: sim (finalizar saiu da etapa 2)
+Destinatário do endereço: Teste Automacao
+Número: 1000 → 1001
+CEP inválido: 00000000
+CEP válido: 01310100
+CEP editado: 01226030

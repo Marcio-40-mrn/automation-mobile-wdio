@@ -1,0 +1,4 @@
+Conta: jessicarochalima21+test140@gmail.com
+advisorEnabled ligado pelo teste: não (Advisor já na Home)
+Tamanho gravado na peça: 52M
+Mochila depois do Add: 443568 Size 52M x1 ; 604300 Size UN x1

@@ -1,0 +1,4 @@
+Conta: qatest100@maildrop.cc
+advisorEnabled ligado pelo teste: não (Advisor já na Home)
+Tamanho gravado na peça: 52M
+Mochila depois do Add: 443568 Size 52M x1

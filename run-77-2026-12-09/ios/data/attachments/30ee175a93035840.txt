@@ -1,0 +1,14 @@
+Device: Apple iPhone 13
+E-mail: informatica.mrn+0912eug0@gmail.com
+Nome: Teste
+Sobrenome: Automacao
+CPF: 163.085.962-13
+Nascimento: 27/10/1981
+Telefone: (11) 94904-4797
+Senha: Aramis@WKLP5a
+Conta criada: sim (finalizar saiu da etapa 2)
+Destinatário do endereço: Teste Automacao
+Número: 1000 → 1001
+CEP inválido: 00000000
+CEP válido: 01310100
+CEP editado: 01226030

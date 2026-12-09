@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<AppiumAUT>
+  <XCUIElementTypeApplication type="XCUIElementTypeApplication" name="Aramis" label="Aramis" enabled="true" visible="true" accessible="false" x="0" y="0" width="393" height="852" index="0">
+    <XCUIElementTypeWindow type="XCUIElementTypeWindow" enabled="true" visible="true" accessible="false" x="0" y="0" width="393" height="852" index="0">
+      <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="true" accessible="false" x="0" y="0" width="393" height="852" index="0">
+        <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="true" accessible="false" x="0" y="0" width="393" height="852" index="0">
+          <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="true" accessible="false" x="0" y="0" width="393" height="852" index="0">
+            <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="true" accessible="false" x="0" y="0" width="393" height="852" index="0">
+              <XCUIElementTypeOther type="XCUIElementTypeOther" name="Criar Conta Fill in the fields with your information to complete the registration. First Name Last Name CPF Date of Birth Phone Create Account Already have an account? Login Horizontal scroll bar, 1 page Back Toolbar Toolbar" label="Criar Conta Fill in the fields with your information to complete the registration. First Name Last Name CPF Date of Birth Phone Create Account Already have an account? Login Horizontal scroll bar, 1 page Back Toolbar Toolbar" enabled="true" visible="true" accessible="false" x="0" y="0" width="393" height="852" index="0">
+                <XCUIElementTypeOther type="XCUIElementTypeOther" name="Criar Conta Fill in the fields with your information to complete the registration. First Name Last Name CPF Date of Birth Phone Create Account Already have an account? Login Horizontal scroll bar, 1 page Back Toolbar Toolbar" label="Criar Conta Fill in the fields with your information to complete the registration. First Name Last Name CPF Date of Birth Phone Create Account Already have an account? Login Horizontal scroll bar, 1 page Back Toolbar Toolbar" enabled="true" visible="true" accessible="false" x="0" y="0" width="393" height="852" index="0">
+                  <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="0" y="0" width="393" height="852" index="0"/>
+                  <XCUIElementTypeOther type="XCUIElementTypeOther" name="Criar Conta Fill in the fields with your information to complete the registration. First Name Last Name CPF Date of Birth Phone Create Account Already have an account? Login Horizontal scroll bar, 1 page Back Toolbar Toolbar" label="Criar Conta Fill in the fields with your information to complete the registration. First Name Last Name CPF Date of Birth Phone Create Account Already have an account? Login Horizontal scroll bar, 1 page Back Toolbar Toolbar" enabled="true" visible="true" accessible="false" x="0" y="0" width="393" height="852" index="1">
+                    <XCUIElementTypeOther type="XCUIElementTypeOther" name="Criar Conta Fill in the fields with your information to complete the registration. First Name Last Name CPF Date of Birth Phone Create Account Already have an account? Login Horizontal scroll bar, 1 page Back Toolbar Toolbar" label="Criar Conta Fill in the fields with your information to complete the registration. First Name Last Name CPF Date of Birth Phone Create Account Already have an account? Login Horizontal scroll bar, 1 page Back Toolbar Toolbar" enabled="true" visible="true" accessible="false" x="0" y="0" width="393" height="852" index="0">
+                      <XCUIElementTypeOther type="XCUIElementTypeOther" name="Criar Conta Fill in the fields with your information to complete the registration. First Name Last Name CPF Date of Birth Phone Create Account Already have an account? Login Horizontal scroll bar, 1 page Back Toolbar Toolbar" label="Criar Conta Fill in the fields with your information to complete the registration. First Name Last Name CPF Date of Birth Phone Create Account Already have an account? Login Horizontal scroll bar, 1 page Back Toolbar Toolbar" enabled="true" visible="true" accessible="false" x="0" y="0" width="393" height="852" index="0">
+                        <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="true" accessible="false" x="0" y="0" width="393" height="852" index="0">
+                          <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="true" accessible="false" x="0" y="0" width="393" height="852" index="0">
+                            <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="true" accessible="false" x="0" y="0" width="393" height="852" index="0">
+                              <XCUIElementTypeOther type="XCUIElementTypeOther" name="Criar Conta Fill in the fields with your information to complete the registration. First Name Last Name CPF Date of Birth Phone Create Account Already have an account? Login Horizontal scroll bar, 1 page Back Toolbar" label="Criar Conta Fill in the fields with your information to complete the registration. First Name Last Name CPF Date of Birth Phone Create Account Already have an account? Login Horizontal scroll bar, 1 page Back Toolbar" enabled="true" visible="true" accessible="false" x="0" y="0" width="393" height="852" index="0">
+                                <XCUIElementTypeOther type="XCUIElementTypeOther" name="Criar Conta Fill in the fields with your information to complete the registration. First Name Last Name CPF Date of Birth Phone Create Account Already have an account? Login Horizontal scroll bar, 1 page Back Toolbar" label="Criar Conta Fill in the fields with your information to complete the registration. First Name Last Name CPF Date of Birth Phone Create Account Already have an account? Login Horizontal scroll bar, 1 page Back Toolbar" enabled="true" visible="true" accessible="false" x="0" y="0" width="393" height="852" index="0">
+                                  <XCUIElementTypeOther type="XCUIElementTypeOther" name="Criar Conta Fill in the fields with your information to complete the registration. First Name Last Name CPF Date of Birth Phone Create Account Already have an account? Login Horizontal scroll bar, 1 page Back Toolbar" label="Criar Conta Fill in the fields with your information to complete the registration. First Name Last Name CPF Date of Birth Phone Create Account Already have an account? Login Horizontal scroll bar, 1 page Back Toolbar" enabled="true" visible="true" accessible="false" x="0" y="0" width="393" height="852" index="0">
+                                    <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="true" accessible="false" x="0" y="0" width="393" height="852" index="0">
+                                      <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="true" accessible="false" x="0" y="0" width="393" height="852" index="0">
+                                        <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="true" accessible="false" x="0" y="0" width="393" height="852" index="0">
+                                          <XCUIElementTypeOther type="XCUIElementTypeOther" name="Criar Conta Fill in the fields with your information to complete the registration. First Name Last Name CPF Date of Birth Phone Create Account Already have an account? Login Horizontal scroll bar, 1 page Back" label="Criar Conta Fill in the fields with your information to complete the registration. First Name Last Name CPF Date of Birth Phone Create Account Already have an account? Login Horizontal scroll bar, 1 page Back" enabled="true" visible="true" accessible="false" x="0" y="0" width="393" height="852" index="0">
+                                            <XCUIElementTypeOther type="XCUIElementTypeOther" name="Criar Conta Fill in the fields with your information to complete the registration. First Name Last Name CPF Date of Birth Phone Create Account Already have an account? Login Horizontal scroll bar, 1 page Back" label="Criar Conta Fill in the fields with your information to complete the registration. First Name Last Name CPF Date of Birth Phone Create Account Already have an account? Login Horizontal scroll bar, 1 page Back" enabled="true" visible="true" accessible="false" x="0" y="0" width="393" height="852" index="0">
+                                              <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="0" y="0" width="393" height="852" index="0"/>
+                                              <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="true" accessible="false" x="0" y="59" width="393" height="48" index="1"/>
+                                              <XCUIElementTypeOther type="XCUIElementTypeOther" name="header-back-button" label="Back" enabled="true" visible="true" accessible="true" x="16" y="71" width="70" height="24" index="2"/>
+                                              <XCUIElementTypeStaticText type="XCUIElementTypeStaticText" value="Criar Conta" name="Criar Conta" label="Criar Conta" enabled="true" visible="true" accessible="false" x="152" y="71" width="89" height="24" index="3">
+                                                <XCUIElementTypeStaticText type="XCUIElementTypeStaticText" value="Criar Conta" name="Criar Conta" label="Criar Conta" enabled="true" visible="true" accessible="true" x="152" y="71" width="89" height="24" index="0"/>
+                                              </XCUIElementTypeStaticText>
+                                              <XCUIElementTypeOther type="XCUIElementTypeOther" name="Fill in the fields with your information to complete the registration. First Name Last Name CPF Date of Birth Phone Create Account Already have an account? Login Horizontal scroll bar, 1 page" label="Fill in the fields with your information to complete the registration. First Name Last Name CPF Date of Birth Phone Create Account Already have an account? Login Horizontal scroll bar, 1 page" enabled="true" visible="true" accessible="false" x="0" y="107" width="393" height="745" index="4">
+                                                <XCUIElementTypeScrollView type="XCUIElementTypeScrollView" enabled="true" visible="true" accessible="false" x="0" y="107" width="393" height="745" index="0">
+                                                  <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="true" accessible="false" x="0" y="107" width="393" height="933" index="0">
+                                                    <XCUIElementTypeOther type="XCUIElementTypeOther" name="Fill in the fields with your information to complete the registration. First Name Last Name CPF Date of Birth Phone Create Account Already have an account? Login" label="Fill in the fields with your information to complete the registration. First Name Last Name CPF Date of Birth Phone Create Account Already have an account? Login" enabled="true" visible="true" accessible="false" x="0" y="107" width="393" height="933" index="0">
+                                                      <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="true" accessible="false" x="127" y="137" width="139" height="20" index="0">
+                                                        <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="true" accessible="false" x="126" y="136" width="139" height="21" index="0">
+                                                          <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="true" accessible="false" x="126" y="136" width="139" height="21" index="0">
+                                                            <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="true" accessible="false" x="126" y="136" width="139" height="21" index="0">
+                                                            <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="true" accessible="false" x="126" y="136" width="139" height="21" index="0"/>
+                                                            <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="true" accessible="false" x="129" y="147" width="22" height="3" index="1"/>
+                                                            </XCUIElementTypeOther>
+                                                          </XCUIElementTypeOther>
+                                                        </XCUIElementTypeOther>
+                                                      </XCUIElementTypeOther>
+                                                      <XCUIElementTypeStaticText type="XCUIElementTypeStaticText" value="Fill in the fields with your information to complete the registration." name="Fill in the fields with your information to complete the registration." label="Fill in the fields with your information to complete the registration." enabled="true" visible="true" accessible="false" x="16" y="214" width="361" height="36" index="1">
+                                                        <XCUIElementTypeStaticText type="XCUIElementTypeStaticText" value="Fill in the fields with your information to complete the registration." name="Fill in the fields with your information to complete the registration." label="Fill in the fields with your information to complete the registration." enabled="true" visible="true" accessible="true" x="16" y="214" width="361" height="36" index="0"/>
+                                                      </XCUIElementTypeStaticText>
+                                                      <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="true" accessible="false" x="16" y="282" width="361" height="48" index="2"/>
+                                                      <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="true" accessible="true" x="29" y="297" width="335" height="18" index="3"/>
+                                                      <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="true" accessible="false" x="16" y="346" width="361" height="48" index="4"/>
+                                                      <XCUIElementTypeOther type="XCUIElementTypeOther" name="First Name" label="First Name" enabled="true" visible="true" accessible="true" x="29" y="361" width="335" height="18" index="5"/>
+                                                      <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="true" accessible="false" x="16" y="410" width="361" height="48" index="6"/>
+                                                      <XCUIElementTypeOther type="XCUIElementTypeOther" name="Last Name" label="Last Name" enabled="true" visible="true" accessible="true" x="29" y="425" width="335" height="18" index="7"/>
+                                                      <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="true" accessible="false" x="16" y="474" width="361" height="48" index="8"/>
+                                                      <XCUIElementTypeOther type="XCUIElementTypeOther" name="CPF" label="CPF" enabled="true" visible="true" accessible="true" x="29" y="489" width="335" height="18" index="9"/>
+                                                      <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="true" accessible="false" x="16" y="538" width="361" height="48" index="10"/>
+                                                      <XCUIElementTypeOther type="XCUIElementTypeOther" name="Date of Birth" label="Date of Birth" enabled="true" visible="true" accessible="true" x="29" y="553" width="335" height="18" index="11"/>
+                                                      <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="16" y="602" width="361" height="48" index="12"/>
+                                                      <XCUIElementTypeOther type="XCUIElementTypeOther" name="Phone" label="Phone" enabled="true" visible="false" accessible="true" x="29" y="617" width="335" height="18" index="13"/>
+                                                      <XCUIElementTypeOther type="XCUIElementTypeOther" name="create-account-submit" label="Create Account" enabled="false" visible="false" accessible="true" x="16" y="666" width="361" height="48" index="14"/>
+                                                      <XCUIElementTypeStaticText type="XCUIElementTypeStaticText" value="Already have an account?" name="Already have an account?" label="Already have an account?" enabled="true" visible="false" accessible="false" x="82" y="730" width="186" height="18" index="15">
+                                                        <XCUIElementTypeStaticText type="XCUIElementTypeStaticText" value="Already have an account?" name="Already have an account?" label="Already have an account?" enabled="true" visible="false" accessible="true" x="82" y="730" width="186" height="18" index="0"/>
+                                                      </XCUIElementTypeStaticText>
+                                                      <XCUIElementTypeStaticText type="XCUIElementTypeStaticText" value="Login" name="Login" label="Login" enabled="true" visible="false" accessible="false" x="271" y="730" width="41" height="18" index="16">
+                                                        <XCUIElementTypeStaticText type="XCUIElementTypeStaticText" value="Login" name="Login" label="Login" enabled="true" visible="false" accessible="true" x="271" y="730" width="41" height="18" index="0"/>
+                                                      </XCUIElementTypeStaticText>
+                                                      <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="0" y="748" width="393" height="292" index="17"/>
+                                                    </XCUIElementTypeOther>
+                                                  </XCUIElementTypeOther>
+                                                  <XCUIElementTypeOther type="XCUIElementTypeOther" value="0%" name="Horizontal scroll bar, 1 page" label="Horizontal scroll bar, 1 page" enabled="true" visible="false" accessible="false" x="49" y="819" width="295" height="30" index="1">
+                                                    <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="52" y="846" width="289" height="3" index="0"/>
+                                                  </XCUIElementTypeOther>
+                                                  <XCUIElementTypeOther type="XCUIElementTypeOther" value="0%" name="Horizontal scroll bar, 1 page" label="Horizontal scroll bar, 1 page" enabled="true" visible="false" accessible="false" x="49" y="819" width="295" height="30" index="2">
+                                                    <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="52" y="846" width="289" height="3" index="0"/>
+                                                  </XCUIElementTypeOther>
+                                                </XCUIElementTypeScrollView>
+                                              </XCUIElementTypeOther>
+                                            </XCUIElementTypeOther>
+                                          </XCUIElementTypeOther>
+                                        </XCUIElementTypeOther>
+                                      </XCUIElementTypeOther>
+                                    </XCUIElementTypeOther>
+                                  </XCUIElementTypeOther>
+                                </XCUIElementTypeOther>
+                              </XCUIElementTypeOther>
+                            </XCUIElementTypeOther>
+                          </XCUIElementTypeOther>
+                        </XCUIElementTypeOther>
+                      </XCUIElementTypeOther>
+                    </XCUIElementTypeOther>
+                  </XCUIElementTypeOther>
+                </XCUIElementTypeOther>
+              </XCUIElementTypeOther>
+            </XCUIElementTypeOther>
+          </XCUIElementTypeOther>
+        </XCUIElementTypeOther>
+      </XCUIElementTypeOther>
+    </XCUIElementTypeWindow>
+    <XCUIElementTypeWindow type="XCUIElementTypeWindow" enabled="true" visible="false" accessible="false" x="0" y="0" width="393" height="852" index="1">
+      <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="0" y="0" width="393" height="852" index="0">
+        <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="0" y="0" width="393" height="852" index="0"/>
+        <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="0" y="561" width="393" height="291" index="1">
+          <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="0" y="561" width="393" height="233" index="0"/>
+        </XCUIElementTypeOther>
+      </XCUIElementTypeOther>
+    </XCUIElementTypeWindow>
+    <XCUIElementTypeWindow type="XCUIElementTypeWindow" enabled="true" visible="true" accessible="false" x="0" y="0" width="393" height="852" index="2">
+      <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="true" accessible="false" x="0" y="0" width="393" height="852" index="0">
+        <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="true" accessible="false" x="0" y="561" width="393" height="291" index="0">
+          <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="0" y="561" width="393" height="233" index="0">
+            <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="0" y="561" width="393" height="291" index="0">
+              <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="0" y="561" width="393" height="291" index="0">
+                <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="false" accessible="false" x="0" y="561" width="393" height="291" index="0"/>
+              </XCUIElementTypeOther>
+            </XCUIElementTypeOther>
+          </XCUIElementTypeOther>
+          <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="true" accessible="false" x="0" y="561" width="393" height="233" index="1">
+            <XCUIElementTypeKeyboard type="XCUIElementTypeKeyboard" enabled="true" visible="true" accessible="false" x="0" y="561" width="393" height="233" index="0">
+              <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="true" accessible="false" x="0" y="561" width="393" height="233" index="0">
+                <XCUIElementTypeOther type="XCUIElementTypeOther" name="UIKeyboardLayoutStar Preview" enabled="true" visible="true" accessible="false" x="0" y="561" width="393" height="233" index="0">
+                  <XCUIElementTypeKey type="XCUIElementTypeKey" name="q" label="q" enabled="true" visible="true" accessible="true" x="0" y="568" width="40" height="46" index="0"/>
+                  <XCUIElementTypeKey type="XCUIElementTypeKey" name="w" label="w" enabled="true" visible="true" accessible="true" x="39" y="568" width="40" height="46" index="1"/>
+                  <XCUIElementTypeKey type="XCUIElementTypeKey" name="e" label="e" enabled="true" visible="true" accessible="true" x="78" y="568" width="40" height="46" index="2"/>
+                  <XCUIElementTypeKey type="XCUIElementTypeKey" name="r" label="r" enabled="true" visible="true" accessible="true" x="118" y="568" width="40" height="46" index="3"/>
+                  <XCUIElementTypeKey type="XCUIElementTypeKey" name="t" label="t" enabled="true" visible="true" accessible="true" x="157" y="568" width="40" height="46" index="4"/>
+                  <XCUIElementTypeKey type="XCUIElementTypeKey" name="y" label="y" enabled="true" visible="true" accessible="true" x="196" y="568" width="40" height="46" index="5"/>
+                  <XCUIElementTypeKey type="XCUIElementTypeKey" name="u" label="u" enabled="true" visible="true" accessible="true" x="235" y="568" width="40" height="46" index="6"/>
+                  <XCUIElementTypeKey type="XCUIElementTypeKey" name="i" label="i" enabled="true" visible="true" accessible="true" x="275" y="568" width="40" height="46" index="7"/>
+                  <XCUIElementTypeKey type="XCUIElementTypeKey" name="o" label="o" enabled="true" visible="true" accessible="true" x="314" y="568" width="40" height="46" index="8"/>
+                  <XCUIElementTypeKey type="XCUIElementTypeKey" name="p" label="p" enabled="true" visible="true" accessible="true" x="353" y="568" width="40" height="46" index="9"/>
+                  <XCUIElementTypeKey type="XCUIElementTypeKey" name="a" label="a" enabled="true" visible="true" accessible="true" x="19" y="622" width="40" height="46" index="10"/>
+                  <XCUIElementTypeKey type="XCUIElementTypeKey" name="s" label="s" enabled="true" visible="true" accessible="true" x="58" y="622" width="40" height="46" index="11"/>
+                  <XCUIElementTypeKey type="XCUIElementTypeKey" name="d" label="d" enabled="true" visible="true" accessible="true" x="98" y="622" width="40" height="46" index="12"/>
+                  <XCUIElementTypeKey type="XCUIElementTypeKey" name="f" label="f" enabled="true" visible="true" accessible="true" x="137" y="622" width="40" height="46" index="13"/>
+                  <XCUIElementTypeKey type="XCUIElementTypeKey" name="g" label="g" enabled="true" visible="true" accessible="true" x="177" y="622" width="40" height="46" index="14"/>
+                  <XCUIElementTypeKey type="XCUIElementTypeKey" name="h" label="h" enabled="true" visible="true" accessible="true" x="216" y="622" width="40" height="46" index="15"/>
+                  <XCUIElementTypeKey type="XCUIElementTypeKey" name="j" label="j" enabled="true" visible="true" accessible="true" x="255" y="622" width="41" height="46" index="16"/>
+                  <XCUIElementTypeKey type="XCUIElementTypeKey" name="k" label="k" enabled="true" visible="true" accessible="true" x="295" y="622" width="40" height="46" index="17"/>
+                  <XCUIElementTypeKey type="XCUIElementTypeKey" name="l" label="l" enabled="true" visible="true" accessible="true" x="334" y="622" width="40" height="46" index="18"/>
+                  <XCUIElementTypeButton type="XCUIElementTypeButton" name="shift" label="shift" enabled="true" visible="true" accessible="true" x="0" y="676" width="51" height="46" index="19"/>
+                  <XCUIElementTypeKey type="XCUIElementTypeKey" name="z" label="z" enabled="true" visible="true" accessible="true" x="58" y="676" width="40" height="46" index="20"/>
+                  <XCUIElementTypeKey type="XCUIElementTypeKey" name="x" label="x" enabled="true" visible="true" accessible="true" x="98" y="676" width="40" height="46" index="21"/>
+                  <XCUIElementTypeKey type="XCUIElementTypeKey" name="c" label="c" enabled="true" visible="true" accessible="true" x="137" y="676" width="40" height="46" index="22"/>
+                  <XCUIElementTypeKey type="XCUIElementTypeKey" name="v" label="v" enabled="true" visible="true" accessible="true" x="177" y="676" width="40" height="46" index="23"/>
+                  <XCUIElementTypeKey type="XCUIElementTypeKey" name="b" label="b" enabled="true" visible="true" accessible="true" x="216" y="676" width="40" height="46" index="24"/>
+                  <XCUIElementTypeKey type="XCUIElementTypeKey" name="n" label="n" enabled="true" visible="true" accessible="true" x="255" y="676" width="41" height="46" index="25"/>
+                  <XCUIElementTypeKey type="XCUIElementTypeKey" name="m" label="m" enabled="true" visible="true" accessible="true" x="295" y="676" width="40" height="46" index="26"/>
+                  <XCUIElementTypeKey type="XCUIElementTypeKey" name="delete" label="delete" enabled="true" visible="true" accessible="true" x="342" y="676" width="52" height="46" index="27"/>
+                  <XCUIElementTypeKey type="XCUIElementTypeKey" name="more" label="numbers" enabled="true" visible="true" accessible="true" x="0" y="730" width="99" height="46" index="28"/>
+                  <XCUIElementTypeKey type="XCUIElementTypeKey" name="space" label="space" enabled="true" visible="true" accessible="true" x="97" y="730" width="198" height="46" index="29"/>
+                  <XCUIElementTypeButton type="XCUIElementTypeButton" name="Return" label="return" enabled="true" visible="true" accessible="true" x="295" y="730" width="98" height="46" index="30"/>
+                </XCUIElementTypeOther>
+              </XCUIElementTypeOther>
+            </XCUIElementTypeKeyboard>
+          </XCUIElementTypeOther>
+          <XCUIElementTypeOther type="XCUIElementTypeOther" enabled="true" visible="true" accessible="true" x="0" y="561" width="393" height="291" index="2">
+            <XCUIElementTypeButton type="XCUIElementTypeButton" name="Emoji" label="Emoji" enabled="true" visible="true" accessible="false" x="8" y="783" width="69" height="70" index="0">
+              <XCUIElementTypeStaticText type="XCUIElementTypeStaticText" enabled="true" visible="false" accessible="false" x="8" y="783" width="1" height="1" index="0"/>
+            </XCUIElementTypeButton>
+            <XCUIElementTypeButton type="XCUIElementTypeButton" name="dictation" label="Dictate" enabled="false" visible="true" accessible="false" x="316" y="783" width="69" height="70" index="1">
+              <XCUIElementTypeStaticText type="XCUIElementTypeStaticText" enabled="true" visible="false" accessible="false" x="316" y="783" width="1" height="1" index="0"/>
+            </XCUIElementTypeButton>
+          </XCUIElementTypeOther>
+        </XCUIElementTypeOther>
+      </XCUIElementTypeOther>
+    </XCUIElementTypeWindow>
+  </XCUIElementTypeApplication>
+</AppiumAUT>
