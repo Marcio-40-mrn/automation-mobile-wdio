@@ -45,7 +45,8 @@ export function gerarCpf(): string {
     return n.join('');
 }
 
-// Cadastro novo. E-mail CURTO (ordem do Marcio, 2026-12-05, app 1.24.2/574): `informatica.mrn+{ddmm}{código}@gmail.com`,
+// Cadastro novo. E-mail CURTO (ordem do Marcio, 2026-12-05, app 1.24.2/574): `mrn.quality.assurance+{ddmm}{código}@gmail.com`
+// (caixa do QA desde 2026-12-10, ordem do Marcio; era `informatica.mrn+`),
 // com dia/mês do run + sufixo aleatório de 4 caracteres (base 36). O formato longo (`cadastro-` + device + timestamp)
 // foi trocado para testar se o modal "Erro ao verificar email" do 1.24.2 depende do tamanho do e-mail.
 // O device continua no Allure (conta do teste), não no e-mail. Nunca casa com as contas do CI (`qa`/`test` + número).
@@ -56,7 +57,7 @@ export function gerarDadosCadastro(device: string): DadosCadastro {
     const hoje = new Date();
     const diaMes = String(hoje.getDate()).padStart(2, '0') + String(hoje.getMonth() + 1).padStart(2, '0');
     const sufixo = Math.random().toString(36).slice(2, 6).padEnd(4, '0');
-    const email = `informatica.mrn+${diaMes}${sufixo}@gmail.com`;
+    const email = `mrn.quality.assurance+${diaMes}${sufixo}@gmail.com`;
 
     const cpf = gerarCpf();
     const dois = (v: number) => String(v).padStart(2, '0');

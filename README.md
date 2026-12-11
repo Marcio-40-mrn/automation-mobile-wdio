@@ -145,6 +145,7 @@ run executa **todos os testes em todos os devices**.
 | `06-compartilhar-carrinho` | compartilha a Mochila e valida o carrinho recebido pelo link (15 cenários) |
 | `07-carteira-digital` | 1 calça, pagamento com carteira digital (Google Pay no Android, Apple Pay no iOS) no 1x até o Resumo, sem criar pedido |
 | `08-advisor` | Advisor: aviso deslogado (Cancel e Sign in → login), conversa até os looks, tamanho e Add da 1ª peça do 1º look, Mochila com a peça, chat reaberto vazio e conversa no histórico |
+| `09-troca-senha` | "Esqueci a senha" com a conta fixa do aparelho (`test/utils/contas-troca-senha.ts`), link lido na caixa do QA (`QA_EMAIL_SCRIPT_URL`/`QA_EMAIL_SCRIPT_KEY` no `.env`), troca no site pelo navegador do celular e login no app com a senha nova |
 
 Regras que valem para esses testes:
 
@@ -270,7 +271,7 @@ wdio.conf.ts          — configuração central (detecta plataforma por env var
 testspec.yml          — Device Farm test spec para Android (CI)
 testspec-ios.yml      — Device Farm test spec para iOS (CI, seta PLATFORM=ios)
 test/
-  specs/              — os 8 testes, um por arquivo (lista em "Testes da suíte", abaixo)
+  specs/              — os 9 testes, um por arquivo (lista em "Testes da suíte", abaixo)
   pageobjects/        — Page Object Model
     BasePage.ts       — base com utilitários de scroll, espera e debug
     BuscaPage.ts

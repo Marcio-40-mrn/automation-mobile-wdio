@@ -145,6 +145,8 @@ jobs:
         env:
           CLIENT_USERS_EMAILS: ${{ secrets.CLIENT_USERS_ANDROID_EMAILS }}
           CLIENT_PASSWORD: ${{ secrets.CLIENT_PASSWORD }}
+          QA_EMAIL_SCRIPT_URL: ${{ secrets.QA_EMAIL_SCRIPT_URL }}
+          QA_EMAIL_SCRIPT_KEY: ${{ secrets.QA_EMAIL_SCRIPT_KEY }}
         run: |
           # Remove qualquer whitespace/quebra de linha que possa ter entrado ao colar o
           # secret (emails+virgula nao tem espaco, entao isso so limpa o valor).
@@ -154,13 +156,21 @@ jobs:
           for v in CLIENT_PASSWORD USERS APP_VERSION APP_BUILD_VERSION; do
             [ -n "${!v}" ] || { echo "::error::Variavel $v esta vazia — verifique os secrets do repositorio"; exit 1; }
           done
+          # Leitura do e-mail do QA (09-troca-senha, Marcio 2026-12-10): entra so se os 2 secrets existirem,
+          # porque {"value":""} derruba o schedule-run. Sem eles so o 09 falha, com erro nomeado.
+          QA_VARS=""
+          if [ -n "$QA_EMAIL_SCRIPT_URL" ] && [ -n "$QA_EMAIL_SCRIPT_KEY" ]; then
+            QA_VARS=",{\"name\":\"QA_EMAIL_SCRIPT_URL\",\"value\":\"$QA_EMAIL_SCRIPT_URL\"},{\"name\":\"QA_EMAIL_SCRIPT_KEY\",\"value\":\"$QA_EMAIL_SCRIPT_KEY\"}"
+          else
+            echo "::warning::QA_EMAIL_SCRIPT_URL/QA_EMAIL_SCRIPT_KEY ausentes: o 09-troca-senha vai falhar no Android"
+          fi
           RUN_ARN=$(aws devicefarm schedule-run \
             --project-arn "${{ secrets.DEVICE_FARM_PROJECT_ARN }}" \
             --app-arn "${{ steps.apk_upload.outputs.apk_arn }}" \
             --device-pool-arn "${{ secrets.DEVICE_FARM_DEVICE_POOL_ARN }}" \
             --name "CI Run #${{ github.run_number }}" \
             --test "{\"type\":\"APPIUM_NODE\",\"testPackageArn\":\"${{ steps.test_upload.outputs.test_arn }}\",\"testSpecArn\":\"${{ steps.testspec_upload.outputs.spec_arn }}\"}" \
-            --configuration "{\"environmentVariables\":[{\"name\":\"CLIENT_PASSWORD\",\"value\":\"$CLIENT_PASSWORD\"},{\"name\":\"CLIENT_USERS_EMAILS\",\"value\":\"$USERS\"},{\"name\":\"APP_VERSION\",\"value\":\"${{ env.APP_VERSION }}\"},{\"name\":\"APP_BUILD_VERSION\",\"value\":\"${{ env.APP_BUILD_VERSION }}\"}]}" \
+            --configuration "{\"environmentVariables\":[{\"name\":\"CLIENT_PASSWORD\",\"value\":\"$CLIENT_PASSWORD\"},{\"name\":\"CLIENT_USERS_EMAILS\",\"value\":\"$USERS\"},{\"name\":\"APP_VERSION\",\"value\":\"${{ env.APP_VERSION }}\"},{\"name\":\"APP_BUILD_VERSION\",\"value\":\"${{ env.APP_BUILD_VERSION }}\"}$QA_VARS]}" \
             --region us-west-2 \
             --query 'run.arn' --output text)
           echo "run_arn=$RUN_ARN" >> $GITHUB_OUTPUT
@@ -496,6 +506,8 @@ jobs:
         id: schedule_ios
         env:
           CLIENT_PASSWORD: ${{ secrets.CLIENT_PASSWORD }}
+          QA_EMAIL_SCRIPT_URL: ${{ secrets.QA_EMAIL_SCRIPT_URL }}
+          QA_EMAIL_SCRIPT_KEY: ${{ secrets.QA_EMAIL_SCRIPT_KEY }}
         run: |
           for v in CLIENT_PASSWORD APP_VERSION APP_BUILD_VERSION; do
             if [ -z "${!v}" ]; then echo "::error::Variavel $v esta vazia — verifique os secrets do repositorio"; exit 1; fi
@@ -516,7 +528,7 @@ jobs:
             # aspas, $ e barra invertida na senha ou no email sem corromper o testspec. A
             # substituicao e por head/tail (nao sed/awk) justamente para nao reinterpretar esses
             # escapes uma segunda vez.
-            LINE="      - export CLIENT_USER=$(printf '%q' "$EMAIL") CLIENT_PASSWORD=$(printf '%q' "$CLIENT_PASSWORD") DEVICE_LABEL=$(printf '%q' "$NAME") APP_VERSION=$(printf '%q' "$APP_VERSION") APP_BUILD_VERSION=$(printf '%q' "$APP_BUILD_VERSION")"
+            LINE="      - export CLIENT_USER=$(printf '%q' "$EMAIL") CLIENT_PASSWORD=$(printf '%q' "$CLIENT_PASSWORD") DEVICE_LABEL=$(printf '%q' "$NAME") APP_VERSION=$(printf '%q' "$APP_VERSION") APP_BUILD_VERSION=$(printf '%q' "$APP_BUILD_VERSION") QA_EMAIL_SCRIPT_URL=$(printf '%q' "$QA_EMAIL_SCRIPT_URL") QA_EMAIL_SCRIPT_KEY=$(printf '%q' "$QA_EMAIL_SCRIPT_KEY")"
             {
               head -n $((MARCADOR - 1)) testspec-ios.yml
               printf '%s\n' "$LINE"

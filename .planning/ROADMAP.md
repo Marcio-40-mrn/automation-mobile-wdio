@@ -60,6 +60,7 @@ automação do app e não tem data de término. Cada melhoria entra aqui como um
 | GitHub Pages sem vídeo nenhum (prints ficam); vídeos só nos artifacts `videos-android-N` / `videos-ios-N` (Pages #72 estourou com 3,92 GB) | ✅ no código (2026-12-08), não rodado no CI |
 | Preço mínimo de R$ 29,90 nos testes de compra (`02`, `03`, `07`) (`plans/2026-12-03-teste-pagamento-carteira.md`) | ✅ no código (2026-12-03), não rodado |
 | Teste de pagamento com carteira digital, `07-carteira-digital` (Google Pay / Apple Pay, até o Resumo) (`plans/2026-12-03-teste-pagamento-carteira.md`) | ✅ passou no AVD (2026-12-03, Android 1.24.1/567, 4m05s); iOS e CI não rodados |
+| Teste de troca de senha, `09-troca-senha` (Esqueci a senha → link do e-mail → site → login com a senha nova; 12 contas fixas criadas no AVD) (`plans/2026-12-10-teste-troca-senha.md`) | ✅ no código (2026-12-10), só `tsc`; NÃO RODADO (AVD, iOS e CI) |
 | Teste do Advisor, `08-advisor` (aviso deslogado, conversa, look, peça na Mochila, histórico) (`plans/2026-12-03-teste-advisor.md`, Parte B) | ✅ passou no AVD (2026-12-03, Android 1.24.1/567, 7m56s); iOS e CI não rodados. Parte A (onboarding do Advisor no `04`) aguarda aprovação |
 
 ### Melhoria — Coleção Especial até o destino do link (Marcio, 2026-11-06)

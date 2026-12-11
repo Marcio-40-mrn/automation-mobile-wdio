@@ -63,6 +63,8 @@ phases:
           echo "DEVICE_LABEL=$DEVICE_LABEL"
           echo "APP_VERSION=$APP_VERSION"
           echo "APP_BUILD_VERSION=$APP_BUILD_VERSION"
+          echo "QA_EMAIL_SCRIPT_URL=$QA_EMAIL_SCRIPT_URL"
+          echo "QA_EMAIL_SCRIPT_KEY=$QA_EMAIL_SCRIPT_KEY"
         } > .env
         echo "[diag] .env do run: CLIENT_USER len=${#CLIENT_USER} CLIENT_PASSWORD len=${#CLIENT_PASSWORD} DEVICE_LABEL=$DEVICE_LABEL"
       # Ambiente customizado nao sobe o Appium sozinho: inicia em background com base path /wd/hub
