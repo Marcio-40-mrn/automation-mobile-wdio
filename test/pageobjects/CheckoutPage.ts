@@ -32,8 +32,8 @@ const VALOR_EM_REAIS = /R\$\s*(-?\s*[\d.]+,\d{2})/;
 
 export type ValoresResumo = { produtos: number; entrega: number; descontos: number; total: number };
 
-// Linha do desconto do Pix no Pagamento ("<percentual>% off · R$ <valor>").
-export type LinhaPix = { percentual: number; valor: number };
+// Linha do desconto do Pix no Pagamento. valor = null quando a tela não mostra valor (prévia no 1.25.0/581).
+export type LinhaPix = { percentual: number; valor: number | null };
 
 // Dados do cartão no formulário "Novo cartão". `mes` e `ano` com 2 dígitos (cap. 52: 12 e 30).
 export type DadosCartao = { numero: string; titular: string; mes: string; ano: string; cvv: string; cpf: string };
@@ -256,38 +256,61 @@ export class CheckoutPage extends BasePage {
         return total;
     }
 
-    // Linha do desconto do Pix na tela de Pagamento: "<N>% off · R$ <valor>[ estimated]". O percentual
-    // vem do cálculo da Wake e MUDA ao escolher o Pix (Marcio, 2026-10-20). Android 1.22.1/511 e
-    // 1.22.2/512 (captures-2026-10-20-build511/47–48, captures-2026-10-20-android16/45 e 49b):
-    //  - antes de escolher: `payment-wake-pix-discount-preview`, "10% off · R$ 809,91 estimated";
-    //  - Pix escolhido:     `payment-wake-pix-discount`, "15% off · R$ 764,92" (= Resumo e botão).
-    // iOS: os mesmos dois ids (draft ios/18, build 352); não conferido no 354.
-    // Só os números são lidos (o teste não valida texto).
-    private async lerLinhaDescontoPix(id: string): Promise<LinhaPix> {
-        const linha = await $(seletorTestId(id));
-        await linha.waitForDisplayed({ timeout: 15000 }).catch(() => {
-            throw new Error(`Pagamento: a linha do desconto do Pix (${id}) não apareceu em 15 s.`);
-        });
-        const rotulo = IOS ? await linha.getAttribute('label') : await linha.getText();
-        const pct = /(\d+(?:[.,]\d+)?)\s*%/.exec(rotulo ?? '');
-        const valor = valorEmReais(rotulo ?? '');
-        if (!pct || valor === null) {
-            throw new Error(`Pagamento: percentual e valor do Pix não puderam ser lidos em ${id} ("${rotulo}").`);
+    // Linha do desconto do Pix na tela de Pagamento. Só os números são lidos (o teste não valida texto).
+    // Dois formatos, nas duas plataformas (o primeiro que aparecer em 15 s):
+    //  (a) até o Android 1.24.x (captures-2026-10-20-build511/47–48; iOS draft ios/18, build 352):
+    //      antes de escolher `payment-wake-pix-discount-preview` ("10% off · R$ 809,91 estimated"),
+    //      Pix escolhido `payment-wake-pix-discount` ("15% off · R$ 764,92" = Resumo e botão);
+    //  (b) Android 1.25.0/581 (captures-2026-12-14-build581-v1.25.0/32 e 33): esses dois ids não existem;
+    //      só `payment-wake-pix-static-discount` ("10% off", sem valor, igual antes e depois de escolher).
+    //      O valor com o Pix passa a ser o total do botão `payment-submit-button`, lido depois de escolher;
+    //      antes de escolher o app não mostra valor de prévia (valor = null). iOS 1.25.0/431 igual
+    //      (Remote Access, iPhone 17 Pro, drafts/app-migrado/ios/captures-2026-12-14-v1.25.0/15–17): o
+    //      StaticText `payment-wake-pix-static-discount` com label "10% off" e o total no label do botão.
+    private async lerLinhaDescontoPix(id: string, escolhido: boolean): Promise<LinhaPix> {
+        const antigo = $(seletorTestId(id));
+        const fixo = $(seletorTestId('payment-wake-pix-static-discount'));
+        let qual: 'antigo' | 'fixo' | null = null;
+        await driver.waitUntil(async () => {
+            if (await antigo.isDisplayed().catch(() => false)) qual = 'antigo';
+            else if (await fixo.isDisplayed().catch(() => false)) qual = 'fixo';
+            return qual !== null;
+        }, { timeout: 15000, interval: 500 }).catch(() => undefined);
+        if (qual === null) {
+            throw new Error(`Pagamento: a linha do desconto do Pix (${id} ou payment-wake-pix-static-discount) não apareceu em 15 s.`);
         }
-        return { percentual: Number(pct[1].replace(',', '.')), valor };
+        const linha = qual === 'antigo' ? antigo : fixo;
+        const rotulo = (IOS ? await linha.getAttribute('label') : await linha.getText()) ?? '';
+        const pct = /(\d+(?:[.,]\d+)?)\s*%/.exec(rotulo);
+        if (!pct) {
+            throw new Error(`Pagamento: percentual do Pix não pôde ser lido em ${qual === 'antigo' ? id : 'payment-wake-pix-static-discount'} ("${rotulo}").`);
+        }
+        const percentual = Number(pct[1].replace(',', '.'));
+        if (qual === 'antigo') {
+            const valor = valorEmReais(rotulo);
+            if (valor === null) throw new Error(`Pagamento: valor do Pix não pôde ser lido em ${id} ("${rotulo}").`);
+            return { percentual, valor };
+        }
+        if (!escolhido) return { percentual, valor: null };
+        const botao = await $(seletorTestId('payment-submit-button'));
+        const rotuloBotao = `${await botao.getAttribute(IOS ? 'label' : 'content-desc')} ${await botao.getText().catch(() => '')}`;
+        const valor = valorEmReais(rotuloBotao);
+        if (valor === null) throw new Error(`Pagamento: total com o Pix não pôde ser lido no payment-submit-button ("${rotuloBotao}").`);
+        return { percentual, valor };
     }
 
-    // ANTES de escolher o Pix: prévia do desconto (estimativa). Chamar antes do selecionarPix().
+    // ANTES de escolher o Pix: prévia do desconto (no formato (b) só o percentual). Chamar antes do selecionarPix().
     async lerPreviaPix(): Promise<LinhaPix> {
-        const previa = await this.lerLinhaDescontoPix('payment-wake-pix-discount-preview');
-        console.log(`💠 Prévia do Pix (antes de escolher): ${previa.percentual}% · R$ ${previa.valor}`);
-        await anexarPrint(`Pagamento — prévia do Pix (${previa.percentual}% · R$ ${previa.valor})`);
+        const previa = await this.lerLinhaDescontoPix('payment-wake-pix-discount-preview', false);
+        const valor = previa.valor === null ? 'sem valor na tela' : `R$ ${previa.valor}`;
+        console.log(`💠 Prévia do Pix (antes de escolher): ${previa.percentual}% · ${valor}`);
+        await anexarPrint(`Pagamento — prévia do Pix (${previa.percentual}% · ${valor})`);
         return previa;
     }
 
     // DEPOIS de escolher o Pix: percentual e valor com desconto calculados pela Wake.
     async lerDescontoPix(): Promise<LinhaPix> {
-        const pix = await this.lerLinhaDescontoPix('payment-wake-pix-discount');
+        const pix = await this.lerLinhaDescontoPix('payment-wake-pix-discount', true);
         console.log(`💠 Pix escolhido: ${pix.percentual}% · R$ ${pix.valor}`);
         return pix;
     }

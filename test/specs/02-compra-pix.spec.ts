@@ -136,7 +136,8 @@ describe('Compra', () => {
 
             // Passos 27 e 28 — Pix e resumo do pedido.
             // Desconto do Pix no Pagamento, lido ANTES e DEPOIS de escolher o Pix (build 1.22.2/512:
-            // `payment-wake-pix-discount-preview` e `payment-wake-pix-discount`). Comparados no passo 29,
+            // `payment-wake-pix-discount-preview` e `payment-wake-pix-discount`; no Android 1.25.0/581
+            // `payment-wake-pix-static-discount` + total do botão, ver CheckoutPage.lerLinhaDescontoPix). Comparados no passo 29,
             // porque a entrega só aparece no Resumo.
             await step('checkoutPage.lerPreviaPix() - antes de escolher o Pix', async () => { previaPix = await checkoutPage.lerPreviaPix(); });
             await step('checkoutPage.selecionarPix()', async () => { totalPagamento = await checkoutPage.selecionarPix(); });
@@ -175,7 +176,7 @@ describe('Compra', () => {
                 allure.addArgument('Preço camiseta', String(precoCamiseta));
                 allure.addArgument('Preço camisa', String(precoCamisa));
                 allure.addArgument('Soma dos produtos', String(somaProdutos));
-                allure.addArgument('Prévia do Pix (antes de escolher)', `${previa.percentual}% · ${previa.valor}`);
+                allure.addArgument('Prévia do Pix (antes de escolher)', `${previa.percentual}% · ${previa.valor ?? 'sem valor na tela'}`);
                 allure.addArgument('Pix escolhido', `${pix.percentual}% · ${pix.valor}`);
                 allure.addArgument(`Desconto do Pix (${pix.percentual}%)`, String(descontoPix));
                 allure.addArgument('Total esperado com desconto do Pix', String(totalEsperado));
@@ -187,7 +188,7 @@ describe('Compra', () => {
                     `Desconto de cupom: ${descontoCupom}\n` +
                     `Entrega (resumo): ${v.entrega}\n` +
                     `Base do desconto do Pix (sem entrega): ${somaProdutos} - ${descontoCupom} = ${baseDoPix}\n` +
-                    `Prévia do Pix (antes de escolher): ${previa.percentual}% · R$ ${previa.valor} | esperado ${baseDoPix} + ${v.entrega} - ${descontoPrevia} = ${previaEsperada}\n` +
+                    `Prévia do Pix (antes de escolher): ${previa.percentual}% · ${previa.valor === null ? "sem valor na tela (app 1.25.0+)" : `R$ ${previa.valor}`} | esperado ${baseDoPix} + ${v.entrega} - ${descontoPrevia} = ${previaEsperada}\n` +
                     `Pix escolhido: ${pix.percentual}% · R$ ${pix.valor}\n` +
                     `Desconto do Pix (${pix.percentual}%): ${descontoPix}\n` +
                     `Total esperado com desconto do Pix: ${baseDoPix} + ${v.entrega} - ${descontoPix} = ${totalEsperado}\n\n` +
@@ -197,7 +198,7 @@ describe('Compra', () => {
                 );
                 console.log(
                     `💲 Camiseta ${precoCamiseta} + camisa ${precoCamisa} = ${somaProdutos}; entrega ${v.entrega}; ` +
-                    `prévia ${previa.percentual}% ${previa.valor}; Pix escolhido ${pix.percentual}%, desconto ${descontoPix}; total esperado ${totalEsperado} | ` +
+                    `prévia ${previa.percentual}% ${previa.valor ?? "sem valor"}; Pix escolhido ${pix.percentual}%, desconto ${descontoPix}; total esperado ${totalEsperado} | ` +
                     `resumo: produtos ${v.produtos}, descontos ${v.descontos}, total ${v.total}`
                 );
 
@@ -214,10 +215,12 @@ describe('Compra', () => {
                 if (Math.abs(v.total - totalEsperado) > 0.009) {
                     erros.push(`Total do resumo = ${v.total}, total esperado com desconto do Pix = ${baseDoPix} + ${v.entrega} - ${descontoPix} = ${totalEsperado}`);
                 }
-                if (Math.abs(pix.valor - totalEsperado) > 0.009) {
+                if (pix.valor === null || Math.abs(pix.valor - totalEsperado) > 0.009) {
                     erros.push(`Valor do Pix escolhido na tela de Pagamento (${pix.percentual}%) = ${pix.valor}, total esperado = ${totalEsperado}`);
                 }
-                if (Math.abs(previa.valor - previaEsperada) > 0.009) {
+                // Android 1.25.0/581: o Pagamento não mostra valor de prévia antes de escolher o Pix (só "10% off");
+                // nesse caso não há o que conferir aqui. O valor com o Pix continua conferido pelo botão (pix.valor).
+                if (previa.valor !== null && Math.abs(previa.valor - previaEsperada) > 0.009) {
                     erros.push(`Prévia do Pix antes de escolher (${previa.percentual}%) = ${previa.valor}, esperado = ${baseDoPix} + ${v.entrega} - ${descontoPrevia} = ${previaEsperada}`);
                 }
                 if (totalPagamento === null || Math.abs(totalPagamento - totalEsperado) > 0.009) {
@@ -226,7 +229,7 @@ describe('Compra', () => {
                 if (erros.length > 0) {
                     throw new Error(`Valores do resumo não conferem com o desconto do Pix:\n- ${erros.join('\n- ')}`);
                 }
-                console.log('✅ Resumo confere: preços dos produtos e desconto do Pix (percentual do Pix escolhido, só dos produtos), igual ao Pagamento; prévia confere');
+                console.log(`✅ Resumo confere: preços dos produtos e desconto do Pix (percentual do Pix escolhido, só dos produtos), igual ao Pagamento; ${previa.valor === null ? 'prévia sem valor na tela (não conferida)' : 'prévia confere'}`);
             });
         } catch (erro) {
             // Se a falha foi o app fechando (crash intermitente do app), anexa o logcat de crash.

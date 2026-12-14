@@ -111,12 +111,35 @@ export class BuscaPage extends BasePage {
         // Android 1.23.0/541 (2026-11-10, captures-2026-11-10-build541-busca): depois do Enter a lista
         // de resultados pode ficar mais de 30 s no carregamento (skeleton, res-a) antes dos cards; com
         // 30 s o `06` quebrou aqui. Espera até 90 s, nas duas plataformas, e registra quanto levou.
+        // Envio que não pegou (Android 1.24.2/574 em 2026-12-09 e 1.25.0/581 no run do `02` de
+        // 2026-12-14: "camiseta" no campo, teclado aberto, tela vazia por 90 s; na prova logo depois,
+        // Enter e `performEditorAction` enviaram 2 de 2 cada): se em 20 s não houver card e o campo
+        // ainda estiver na tela com o termo, envia de novo UMA vez (Android pela ação "search" do
+        // teclado; iOS pela mesma tecla "search"). Reenviar a mesma busca não muda o resultado.
         const ESPERA_RESULTADOS = 90000;
         const inicio = Date.now();
-        const achou = await $(SELETOR_CARD_PRODUTO)
-            .waitForDisplayed({ timeout: ESPERA_RESULTADOS })
+        let achou = await $(SELETOR_CARD_PRODUTO)
+            .waitForDisplayed({ timeout: 20000 })
             .then(() => true)
             .catch(() => false);
+        if (!achou) {
+            const campoAinda = await $(this.campoBusca);
+            const valor = await campoAinda
+                .getAttribute(IOS ? 'value' : 'text')
+                .catch(() => null);
+            if (valor === termo) {
+                console.log(`⚠ Busca por "${termo}": nenhum resultado em 20 s com o termo ainda no campo — enviando de novo`);
+                if (IOS) {
+                    await (await $('-ios predicate string:type == "XCUIElementTypeButton" AND label == "search"')).click().catch(() => undefined);
+                } else {
+                    await driver.execute('mobile: performEditorAction', { action: 'search' });
+                }
+            }
+            achou = await $(SELETOR_CARD_PRODUTO)
+                .waitForDisplayed({ timeout: ESPERA_RESULTADOS - (Date.now() - inicio) })
+                .then(() => true)
+                .catch(() => false);
+        }
         const segundos = Math.round((Date.now() - inicio) / 1000);
         if (!achou) {
             throw new Error(`Busca por "${termo}": nenhum produto (product-card-*) apareceu nos resultados em ${ESPERA_RESULTADOS / 1000}s.`);
