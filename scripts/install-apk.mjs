@@ -400,7 +400,7 @@ function httpsGet(url) {
             }
             let data = '';
             res.on('data', chunk => data += chunk);
-            res.on('end', () => resolve(data));
+            res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body: data }));
         }).on('error', reject);
     });
 }
@@ -435,11 +435,15 @@ if (isIpa) {
     const bundletoolJar = path.join(projectRoot, 'scripts', 'bundletool.jar');
     if (!existsSync(bundletoolJar)) {
         console.log('bundletool.jar não encontrado em scripts/. Baixando versão mais recente...');
-        const releaseJson = await httpsGet('https://api.github.com/repos/google/bundletool/releases/latest');
-        const release = JSON.parse(releaseJson);
+        const resposta = await httpsGet('https://api.github.com/repos/google/bundletool/releases/latest');
+        let release = {};
+        try { release = JSON.parse(resposta.body); } catch { /* não-JSON: o corpo sai no log abaixo */ }
         const jarAsset = release.assets?.find(a => a.name.endsWith('.jar'));
         if (!jarAsset) {
             console.error('Não foi possível encontrar o bundletool.jar no release do GitHub.');
+            // Sem isto o motivo se perdia (CI Run #81, 2026-12-15).
+            console.error(`Resposta do GitHub: HTTP ${resposta.status} — ${release.message ?? resposta.body.slice(0, 500)}`);
+            console.error(`Limite de consultas: restam ${resposta.headers['x-ratelimit-remaining'] ?? '?'} de ${resposta.headers['x-ratelimit-limit'] ?? '?'}`);
             unlinkSync(tmpArtifact);
             process.exit(1);
         }
