@@ -43,8 +43,13 @@ phases:
       - 'echo "QA_EMAIL_SCRIPT_URL=$QA_EMAIL_SCRIPT_URL" >> .env'
       - 'echo "QA_EMAIL_SCRIPT_KEY=$QA_EMAIL_SCRIPT_KEY" >> .env'
       # Ambiente customizado nao sobe o Appium sozinho: inicia em background com base path /wd/hub
+      # 09-troca-senha: o Appium do host baixa o ChromeDriver da versao do Chrome do aparelho, mas a pasta
+      # padrao dele (/var/devicefarm/runtime/appium_2_x/...) nao tem permissao de escrita: EACCES no CI Run #80
+      # (Chrome 158/159, app 1.25.0/582) e o teste nao entrava no WEBVIEW_chrome. Pasta com permissao:
+      - mkdir -p /tmp/chromedriver-aramis
       - >-
         appium --base-path=/wd/hub --log-timestamp --relaxed-security
+        --default-capabilities '{"appium:chromedriverExecutableDir":"/tmp/chromedriver-aramis"}'
         >> $DEVICEFARM_LOG_DIR/appium.log 2>&1 &
       # Aguarda o Appium ficar pronto (procura a linha de "listener started" no log)
       - |

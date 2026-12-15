@@ -15,7 +15,7 @@ phases:
       - nvm use 18
       - cd $DEVICEFARM_TEST_PACKAGE_PATH
       # NUNCA declare "appium" no package.json. Isso derrubou o run-22 (2026-09-01).
-      # O Appium usado aqui é o do HOST (v2.11.5, host iOS, Node 18), que já vem com o driver
+      # O Appium usado aqui é o do HOST (a versão muda com a máquina, ver "Versão do Appium" abaixo), que já vem com o driver
       # pré-instalado no APPIUM_HOME padrão dele. Mas o Appium AUTODETECTA o APPIUM_HOME:
       # se o package.json do diretório atual declarar "appium" como dependência, ele passa a
       # usar ESSE diretório como APPIUM_HOME. Como a fase roda dentro de
@@ -67,6 +67,28 @@ phases:
           echo "QA_EMAIL_SCRIPT_KEY=$QA_EMAIL_SCRIPT_KEY"
         } > .env
         echo "[diag] .env do run: CLIENT_USER len=${#CLIENT_USER} CLIENT_PASSWORD len=${#CLIENT_PASSWORD} DEVICE_LABEL=$DEVICE_LABEL"
+      # Versão do Appium igual nos 5 iPhones (ordem do Marcio, 2026-12-15). A AWS escolhe a máquina pelo iOS do
+      # aparelho: no CI Run #80 o iPhone 15 Pro Max (iOS 17.3.1) rodou com Appium 2.2.1 / xcuitest 5.7.0 e os
+      # outros (iOS 18) com 2.11.5 / xcuitest 7.x. `avm` é o seletor de versão do host iOS legado (docs da AWS).
+      # Não está documentado se a 2.11.5 existe na máquina do iOS 17: se a troca não der certo (versão ou
+      # driver xcuitest ausente), volta à versão original e o run segue. Quem já está na 2.11.5 não muda nada.
+      - |
+        ALVO=2.11.5
+        ATUAL=$(appium --version 2>/dev/null | tail -n 1)
+        echo "[appium] versao do host: $ATUAL"
+        if [ "$ATUAL" != "$ALVO" ]; then
+          avm "$ALVO" < /dev/null || echo "[appium] avm $ALVO retornou erro"
+          hash -r
+          NOVA=$(appium --version 2>/dev/null | tail -n 1)
+          if [ "$NOVA" = "$ALVO" ] && appium driver list --installed 2>&1 | grep -qi "xcuitest"; then
+            echo "[appium] trocado: $ATUAL -> $NOVA"
+          else
+            echo "[appium] AVISO: $ALVO indisponivel nesta maquina (lida: $NOVA); volta para $ATUAL"
+            avm "$ATUAL" < /dev/null || true
+            hash -r
+            echo "[appium] versao em uso: $(appium --version 2>/dev/null | tail -n 1)"
+          fi
+        fi
       # Ambiente customizado nao sobe o Appium sozinho: inicia em background com base path /wd/hub
       - >-
         appium --base-path=/wd/hub --log-timestamp --relaxed-security

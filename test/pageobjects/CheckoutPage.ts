@@ -71,6 +71,9 @@ export class CheckoutPage extends BasePage {
         // 22–25 s; o waitUntil estourou os 30 s com a 2ª contagem em curso e o teste falhou com a calça
         // na Mochila ("esperados 1, encontrados 1"). Sem mudança de tempo: só não decide com a conta pela metade.
         if (itens < minimoDeItens) itens = await $$(CARD_MOCHILA).length;
+        // A Mochila pode abrir ROLADA, e o card acima da tela fica fora da árvore (CI Run #80, S26 Ultra, Android
+        // 1.25.0/582: "Finish purchase (3)" e 2 cards). Antes de falhar, conta os produtos rolando a lista.
+        if (itens < minimoDeItens) itens = await this.contarProdutosRolando(minimoDeItens);
         if (itens < minimoDeItens) {
             await anexarPrint('Mochila — itens não encontrados');
             throw new Error(`Mochila: esperados pelo menos ${minimoDeItens} produtos (wake-product-card-bag-*), encontrados ${itens} em 30s.`);
@@ -82,6 +85,29 @@ export class CheckoutPage extends BasePage {
         }
         console.log(`🎒 Mochila com ${itens} produto(s)`);
         return itens;
+    }
+
+    // Produtos DIFERENTES da Mochila (pelo id do card), do topo para baixo, até achar `minimo` ou 6 rolagens.
+    // Arrasto na borda direita, entre 25% e 80% da altura, como no `CompartilharPage.rolarMochila`.
+    private async contarProdutosRolando(minimo: number): Promise<number> {
+        const { width, height } = await driver.getWindowRect();
+        const ids = new Set<string>();
+        await this.fechaBanner();
+        for (let i = 0; i < 3; i++) {
+            await this.arrastar(width * 0.92, height * 0.3, width * 0.92, height * 0.8);
+            await driver.pause(500);
+        }
+        for (let rolagem = 0; rolagem <= 6; rolagem++) {
+            for (const card of await $$(CARD_MOCHILA)) {
+                const id = await card.getAttribute(IOS ? 'name' : 'resource-id').catch(() => null);
+                if (id) ids.add(id);
+            }
+            if (ids.size >= minimo) break;
+            await this.arrastar(width * 0.92, height * 0.6, width * 0.92, height * 0.25, 600);
+            await driver.pause(1000);
+        }
+        console.log(`🎒 Mochila contada do topo, rolando: ${ids.size} produto(s)`);
+        return ids.size;
     }
 
     // Finalizar compra -> Meus endereços (~10s na rodada 1) -> toque no card do endereço, que já
@@ -246,14 +272,28 @@ export class CheckoutPage extends BasePage {
             throw new Error('Pagamento: a marca de seleção (selection-filled) não apareceu na opção Pix.');
         }
 
-        const botao = await $(seletorTestId('payment-submit-button'));
-        // O valor vem no rótulo do botão: content-desc no Android, label no iOS (captura 42:
-        // "Prosseguir com a compra • R$ 1.349,82").
-        const rotulo = `${await botao.getAttribute(IOS ? 'label' : 'content-desc')} ${await botao.getText().catch(() => '')}`;
-        const total = valorEmReais(rotulo);
+        const { total } = await this.lerTotalDoBotao();
         console.log(`💠 Pix selecionado; total no botão de pagamento: ${total ?? 'não lido'}`);
         await anexarPrint(`Pagamento — Pix selecionado (botão: R$ ${total ?? 'não lido'})`);
         return total;
+    }
+
+    // Total no rótulo do botão de pagamento: content-desc no Android, label no iOS (captura 42: "Prosseguir
+    // com a compra • R$ 1.349,82"). Logo depois de escolher o Pix o app recalcula e o botão fica SEM valor
+    // (CI Run #80, S26 Ultra, Android 1.25.0/582: lido 2x em 0,4 s, "Prosseguir com a compra "). Espera até
+    // 20 s por duas leituras seguidas iguais, para não pegar o botão vazio nem o total de antes do desconto.
+    private async lerTotalDoBotao(): Promise<{ total: number | null; rotulo: string }> {
+        let rotulo = '';
+        let total: number | null = null;
+        let anterior: number | null = null;
+        await driver.waitUntil(async () => {
+            const botao = await $(seletorTestId('payment-submit-button'));
+            rotulo = `${await botao.getAttribute(IOS ? 'label' : 'content-desc').catch(() => '')} ${await botao.getText().catch(() => '')}`;
+            anterior = total;
+            total = valorEmReais(rotulo);
+            return total !== null && total === anterior;
+        }, { timeout: 20000, interval: 1000 }).catch(() => undefined);
+        return { total, rotulo };
     }
 
     // Linha do desconto do Pix na tela de Pagamento. Só os números são lidos (o teste não valida texto).
@@ -292,9 +332,7 @@ export class CheckoutPage extends BasePage {
             return { percentual, valor };
         }
         if (!escolhido) return { percentual, valor: null };
-        const botao = await $(seletorTestId('payment-submit-button'));
-        const rotuloBotao = `${await botao.getAttribute(IOS ? 'label' : 'content-desc')} ${await botao.getText().catch(() => '')}`;
-        const valor = valorEmReais(rotuloBotao);
+        const { total: valor, rotulo: rotuloBotao } = await this.lerTotalDoBotao();
         if (valor === null) throw new Error(`Pagamento: total com o Pix não pôde ser lido no payment-submit-button ("${rotuloBotao}").`);
         return { percentual, valor };
     }

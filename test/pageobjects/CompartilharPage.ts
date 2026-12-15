@@ -401,8 +401,20 @@ export class CompartilharPage extends BasePage {
     // depois do "Add all": a tela de revisão não mostra a quantidade.
     async abrirCarrinhoRecebido(link: string, esperado: ItemMochila[]) {
         await this.abrirNoApp(link);
-        const abriu = await $(ITEM_RECEBIDO).waitForDisplayed({ timeout: 30000 }).then(() => true).catch(() => false);
+        // Procura os itens DE NOVO a cada consulta. O `waitForDisplayed` guardava o item achado no meio da
+        // transição e perguntava só por ele: 30 s de "não visível" com a tela aberta (CI Run #80, iOS 1.25.0/435,
+        // iPhone 13, 14 e 15). Nas duas plataformas.
+        const abriu = await driver
+            .waitUntil(async () => {
+                for (const item of await $$(ITEM_RECEBIDO)) {
+                    if (await item.isDisplayed().catch(() => false)) return true;
+                }
+                return false;
+            }, { timeout: 30000, interval: 1000 })
+            .then(() => true)
+            .catch(() => false);
         if (!abriu) {
+            allure.addAttachment('Carrinho recebido — árvore da tela', await driver.getPageSource(), 'text/plain');
             await anexarPrint('Carrinho recebido — não abriu');
             throw new Error('Carrinho recebido: nenhum shared-bag-item-* em 30s depois de abrir o link.');
         }

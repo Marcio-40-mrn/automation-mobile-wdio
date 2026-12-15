@@ -289,8 +289,31 @@ export class AdvisorPage extends BasePage {
             await anexarPrint('Advisor — sem botão dos looks');
             throw new Error('Advisor: o botão dos looks (personal-shopper-chat-view-looks-*) não apareceu depois das respostas.');
         }
-        await botao.click();
+        await this.tocarNosLooks();
         console.log('✨ Looks pedidos ao Advisor');
+    }
+
+    // Toque no botão dos looks com o efeito conferido. CI Run #80, S24+ (Android 1.25.0/582): o banner do Insider
+    // "Só no APP: 20% OFF" estava na tela na hora do toque, o toque não teve efeito e o teste esperou 120 s em vão.
+    // Fecha o banner antes; se em 10 s o chat continuar com o botão na tela, fecha o banner e toca mais uma vez
+    // (2 toques no máximo). Nas duas plataformas.
+    private async tocarNosLooks() {
+        const verLooks = comPrefixo('personal-shopper-chat-view-looks-');
+        for (let toque = 1; toque <= 2; toque++) {
+            await this.fechaBanner();
+            const botao = await this.ultimoVisivel(verLooks);
+            if (!botao) return;
+            await botao.click();
+            const saiu = await driver
+                .waitUntil(async () => (await this.ultimoVisivel(verLooks)) === null, { timeout: 10000, interval: 1000 })
+                .then(() => true)
+                .catch(() => false);
+            if (saiu) return;
+            if (toque === 1) {
+                await anexarPrint('Advisor — 1º toque no botão dos looks sem efeito');
+                console.log('⚠ Advisor: o botão dos looks continua na tela 10s depois do toque; fechando o banner e tocando de novo');
+            }
+        }
     }
 
     // ---------------------------------------------------------------- looks
@@ -515,9 +538,14 @@ export class AdvisorPage extends BasePage {
             throw new Error('Advisor: o histórico não tem conversa (personal-shopper-chat-history-item-*) depois da conversa deste teste.');
         }
         await item.click();
+        // Conversa longa reabre com o botão dos looks abaixo da tela (CI Run #80, iPhone 14, iOS 1.25.0/435: botão
+        // na árvore com displayed=false, resposta cortada no print): rola o chat até ele. Nas duas plataformas.
         const voltou = await driver
-            .waitUntil(async () => (await this.ultimoVisivel(comPrefixo('personal-shopper-chat-view-looks-'))) !== null,
-                { timeout: 30000, interval: 1000 })
+            .waitUntil(async () => {
+                if ((await this.ultimoVisivel(comPrefixo('personal-shopper-chat-view-looks-'))) !== null) return true;
+                if (await $(comPrefixo('personal-shopper-chat-message-assistant-')).isExisting().catch(() => false)) await this.rolarPecas();
+                return false;
+            }, { timeout: 30000, interval: 1500 })
             .then(() => true)
             .catch(() => false);
         await anexarPrint('Advisor — conversa reaberta pelo histórico');
