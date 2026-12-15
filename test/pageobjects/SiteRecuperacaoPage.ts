@@ -88,17 +88,20 @@ export class SiteRecuperacaoPage extends BasePage {
     }
 
     // Confere que a página saiu do formulário de recuperação (até 30 s).
+    // iOS: o formulário tem 2 campos de senha; aceita a troca quando sobram menos de 2. A página seguinte
+    // (login do site) tem 1 campo "Senha" (CI Run #79, iPhone 13, iOS 1.25.0/431: senha trocada e o teste
+    // falhava esperando 0 campos).
     async validarTrocaAceita() {
         if (process.env.PLATFORM === 'ios') {
             const saiu = await driver.waitUntil(
-                async () => (await $$(CAMPOS_SENHA_IOS).length) === 0,
+                async () => (await $$(CAMPOS_SENHA_IOS).length) < 2,
                 { timeout: 30000, interval: 1000 },
             ).then(() => true).catch(() => false);
             if (!saiu) {
                 await anexarPrint('Site — continuou no formulário');
                 throw new Error('Site (iOS): os campos de senha continuaram na tela 30 s depois de "Trocar senha".');
             }
-            console.log('✅ Senha trocada no site (formulário saiu da tela)');
+            console.log('✅ Senha trocada no site (formulário de 2 campos saiu da tela)');
             return;
         }
         await driver.switchContext(CONTEXTO_WEB);

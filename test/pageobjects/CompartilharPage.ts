@@ -246,7 +246,7 @@ export class CompartilharPage extends BasePage {
         return valor ? Number(valor) : null;
     }
 
-    private async mudarQuantidade(id: string, campo: 'add-button' | 'remove-button', esperada: number): Promise<boolean> {
+    private async mudarQuantidade(id: string, campo: 'add-button' | 'remove-button', esperada: number): Promise<'mudou' | 'sem estoque' | 'sem efeito'> {
         await this.fechaBanner();
         await (await this.botaoDoCard(id, campo)).click();
         const modal = seletorTestId('alert-modal');
@@ -259,30 +259,44 @@ export class CompartilharPage extends BasePage {
             .then(() => !recusou)
             .catch(() => false);
         if (recusou) await this.produtoPage.fecharModalDeEstoque();
-        return mudou;
+        return recusou ? 'sem estoque' : mudou ? 'mudou' : 'sem efeito';
     }
 
-    // Estoque varia por produto (no iOS, o G da camisa só tinha 1): tenta cada item da Mochila e
-    // devolve os itens com a nova quantidade.
+    // Estoque varia por produto: tenta o "+" em cada item e devolve os itens com a nova quantidade. Todos
+    // sem estoque (modal do app) = aviso com print, e o teste segue com 1 de cada (Marcio, 2026-12-15).
+    // "+" sem modal e sem mudar a quantidade não é falta de estoque: falha.
     async aumentarQuantidadeDeUmItem(itens: ItemMochila[]): Promise<ItemMochila[]> {
+        const semEfeito: string[] = [];
         for (const item of itens) {
-            if (await this.mudarQuantidade(item.id, 'add-button', item.quantidade + 1)) {
+            const resultado = await this.mudarQuantidade(item.id, 'add-button', item.quantidade + 1);
+            if (resultado === 'mudou') {
                 console.log(`➕ Produto ${item.id}: quantidade ${item.quantidade + 1}`);
                 return itens.map((i) => (i.id === item.id ? { ...i, quantidade: i.quantidade + 1 } : i));
             }
-            console.log(`⚠ Produto ${item.id} sem estoque para mais 1 — tentando o próximo`);
+            if (resultado === 'sem efeito') semEfeito.push(item.id);
+            console.log(`⚠ Produto ${item.id}: "+" ${resultado} — tentando o próximo`);
         }
-        await anexarPrint('Mochila — nenhum item aceitou mais 1');
-        throw new Error(`Mochila: nenhum produto aceitou mais 1 unidade (${descrever(itens)}).`);
+        if (itens.length === 0 || semEfeito.length > 0) {
+            await anexarPrint('Mochila — o "+" não teve efeito');
+            throw new Error(`Mochila: o "+" não mudou a quantidade nem mostrou o modal de estoque (${semEfeito.join(', ') || 'Mochila vazia'}).`);
+        }
+        console.log(`⚠ Sem estoque para 2 unidades (${descrever(itens)}) — só aviso, segue com 1 de cada`);
+        allure.addArgument('Aviso: sem estoque para 2 unidades', descrever(itens));
+        await anexarPrint('Aviso — sem estoque para 2 unidades, segue com 1 de cada');
+        return itens;
     }
 
     // Um a menos e um a mais: a quantidade já existia no remetente, então não depende de estoque novo.
     async validarAlteracaoDeQuantidade(item: ItemMochila) {
-        if (item.quantidade < 2) throw new Error(`Quantidade: o produto ${item.id} precisa ter pelo menos 2 unidades.`);
-        if (!(await this.mudarQuantidade(item.id, 'remove-button', item.quantidade - 1))) {
+        if (item.quantidade < 2) {
+            console.log(`⚠ Alterar quantidade (42) não validado: sem estoque para 2 unidades do produto ${item.id} — só aviso`);
+            allure.addArgument('Aviso: alterar quantidade (42) não validado', 'sem estoque para 2 unidades');
+            return;
+        }
+        if ((await this.mudarQuantidade(item.id, 'remove-button', item.quantidade - 1)) !== 'mudou') {
             throw new Error(`Quantidade: o remove-button não levou o produto ${item.id} a ${item.quantidade - 1}.`);
         }
-        if (!(await this.mudarQuantidade(item.id, 'add-button', item.quantidade))) {
+        if ((await this.mudarQuantidade(item.id, 'add-button', item.quantidade)) !== 'mudou') {
             throw new Error(`Quantidade: o add-button não levou o produto ${item.id} de volta a ${item.quantidade}.`);
         }
         console.log(`✅ Quantidade do produto ${item.id}: ${item.quantidade} → ${item.quantidade - 1} → ${item.quantidade}`);

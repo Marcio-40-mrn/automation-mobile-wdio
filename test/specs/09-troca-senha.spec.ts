@@ -25,7 +25,7 @@ import allure from '@wdio/allure-reporter';
 // A senha nova não vai para o Allure nem para o log (só o tamanho, pelo `LoginPage.preencherSenha`).
 const TITULO = 'Troca de senha pelo link do e-mail';
 
-describe('Conta', () => {
+describe('Alteração de senha', () => {
     it(TITULO, async function (this: Mocha.Context) {
         this.timeout(15 * 60 * 1000);
         const homePage = new HomePage();

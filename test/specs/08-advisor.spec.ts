@@ -9,6 +9,7 @@ import { getCredentials } from "../utils/credentials";
 import {
     anexarCrashDoAppSeFechou,
     configurarFechadorDeBanner,
+    anexarPrint,
     limparLogDeCrash,
     rotularTeste,
     step,
@@ -28,6 +29,9 @@ import allure from '@wdio/allure-reporter';
 //
 // Rodar (AVD, quem roda é o Marcio):
 //   npx wdio run ./wdio.conf.ts --spec test/specs/08-advisor.spec.ts
+
+// Código do brinde "Wine Pack Aramis 2026" na Mochila.
+const WINE_PACK = '604300';
 
 describe('Advisor', () => {
     it('Advisor: aviso deslogado, conversa, look e peça na Mochila', async function (this: Mocha.Context) {
@@ -105,14 +109,24 @@ describe('Advisor', () => {
                 const itens = await compartilharPage.lerMochila();
                 mochilaLida = itens.map((i) => `${i.id} ${i.tamanho} x${i.quantidade}`).join(' ; ') || 'vazia';
                 console.log(`🎒 Mochila: ${mochilaLida}`);
-                if (itens.length !== 1) {
-                    throw new Error(`Mochila depois do Add do look: esperado 1 produto, lidos ${itens.length} (${mochilaLida}).`);
+                // Só o brinde Wine Pack (604300, R$ 1,00; CI Run #76 e #79) não quebra o teste: gera aviso com
+                // print. Qualquer outro item a mais é falha (Marcio, 2026-12-15). Vale nas duas plataformas.
+                const brinde = itens.filter((i) => i.id === WINE_PACK);
+                const pecas = itens.filter((i) => i.id !== WINE_PACK);
+                if (brinde.length) {
+                    const lista = brinde.map((i) => `${i.id} ${i.tamanho} x${i.quantidade}`).join(' ; ');
+                    console.log(`⚠ Mochila: Wine Pack que o teste não adicionou (${lista}) — só aviso`);
+                    await anexarPrint(`Aviso — Wine Pack na Mochila (${lista})`);
+                    allure.addArgument('Wine Pack na Mochila', lista);
+                }
+                if (pecas.length !== 1) {
+                    throw new Error(`Mochila depois do Add do look: esperado 1 produto, lidos ${pecas.length} (${mochilaLida}).`);
                 }
                 const numero = (s: string) => (s.match(/[0-9]+|[A-Z]{1,3}$/) ?? [''])[0];
-                const naMochila = numero(itens[0].tamanho.trim());
+                const naMochila = numero(pecas[0].tamanho.trim());
                 const noLook = numero(tamanhoEscolhido.trim());
                 if (!naMochila || naMochila !== noLook) {
-                    throw new Error(`Mochila: tamanho "${itens[0].tamanho}" diferente do gravado no look ("${tamanhoEscolhido}").`);
+                    throw new Error(`Mochila: tamanho "${pecas[0].tamanho}" diferente do gravado no look ("${tamanhoEscolhido}").`);
                 }
                 console.log(`✅ Mochila confere: 1 peça, tamanho ${noLook}`);
             });

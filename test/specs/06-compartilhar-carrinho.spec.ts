@@ -86,6 +86,8 @@ describe('Compartilhar carrinho', () => {
             await comprarNaBusca(primeirosCards().posicoes, 'Camiseta');
             await step('checkoutPage.abrirMochila(2)', async () => { await checkoutPage.abrirMochila(2); });
             await step('compartilhar: botão com 2 itens (3)', () => compartilharPage.validarBotaoPresente(2));
+            // Sem estoque para a 2ª unidade é comportamento normal do app: o teste avisa e segue com 1 de cada
+            // (Marcio, 2026-12-15; CI Run #79, 1.25.0). Nas duas plataformas.
             await step('compartilhar: quantidade 2 em um item', async () => {
                 compartilhados = await compartilharPage.aumentarQuantidadeDeUmItem(await compartilharPage.lerMochila());
             });
@@ -117,7 +119,8 @@ describe('Compartilhar carrinho', () => {
             });
 
             // 41 e 42: editar os itens que vieram do link.
-            const comQuantidade = compartilhados.find((i) => i.quantidade >= 2) as ItemMochila;
+            // Sem item com 2 unidades (sem estoque), o 42 só avisa: não há quantidade para diminuir e aumentar.
+            const comQuantidade = compartilhados.find((i) => i.quantidade >= 2) ?? compartilhados[0];
             const semQuantidade = compartilhados.find((i) => i.id !== comQuantidade.id) as ItemMochila;
             await step('compartilhar: remover item vindo do link (41)', () => compartilharPage.removerItem(semQuantidade.id));
             await step('compartilhar: alterar quantidade de item vindo do link (42)', () => compartilharPage.validarAlteracaoDeQuantidade(comQuantidade));

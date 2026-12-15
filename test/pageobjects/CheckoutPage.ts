@@ -384,9 +384,10 @@ export class CheckoutPage extends BasePage {
         return { produtos, entrega, descontos, total };
     }
 
+    // iOS 1.25.0/431: o desconto vem "-R$ 69,99" (antes começava por "R$"); CI Run #79, 5 iPhones.
     private async lerValoresDoResumoIOS(): Promise<ValoresResumo> {
         const porY = new Map<number, number>();
-        for (const el of await $$('-ios predicate string:type == "XCUIElementTypeStaticText" AND label BEGINSWITH "R$"')) {
+        for (const el of await $$('-ios predicate string:type == "XCUIElementTypeStaticText" AND (label BEGINSWITH "R$" OR label BEGINSWITH "-R$")')) {
             const texto = ((await el.getAttribute('label').catch(() => '')) ?? '').trim();
             if (!/^-?\s*R\$\s*-?\s*[\d.]+,\d{2}$/.test(texto)) continue;
             const { y } = await el.getLocation();
