@@ -24,8 +24,9 @@ export class OnboardingPage extends BasePage {
     };
 
     // Abre o app NO ESTADO LIMPO e devolve 'limpo' (Boas-vindas na tela) ou 'ja-concluido'.
-    //  - Android: `mobile: clearApp` antes de ativar. O afterTest limpa DEPOIS de cada teste, mas o
-    //    1º teste de um run local (noReset: true) começaria com o onboarding já feito.
+    //  - Android: NÃO limpa aqui: o afterTest já limpa depois de cada teste (Marcio, 2026-12-15). A limpeza
+    //    que havia aqui, seguida do activateApp, matava o app ao abrir: o Android remove a tarefa dos
+    //    recentes com atraso (logcat "remove task", 27 e 64 ms depois do start; AVD, app 1.25.0/583).
     //  - iOS: não há como limpar — `mobile: clearApp` não é suportado em iPhone real e o Remote
     //    Access só dá terminateApp. O estado é DETECTADO: se a aba Home já existe, devolve
     //    'ja-concluido'.
@@ -35,7 +36,6 @@ export class OnboardingPage extends BasePage {
         // Os seletores estruturais do Android usam eixos XPath que o motor 2 do UiAutomator2
         // rejeita; HomePage.ativarApp() faz o mesmo ajuste.
         await driver.updateSettings({ enforceXPath1: true });
-        await driver.execute('mobile: clearApp', { appId: APP_ID });
         await driver.execute('mobile: activateApp', { appId: APP_ID });
 
         const apareceu = await $(this.boasVindasAndroid)
@@ -44,11 +44,11 @@ export class OnboardingPage extends BasePage {
             .catch(() => false);
         if (!apareceu) {
             throw new Error(
-                'Boas-vindas não apareceu depois de limpar e ativar o app: o container clicável ' +
-                '(ancestral de first-access-item-animation) não ficou visível em 60s. clearApp funcionou?'
+                'Boas-vindas não apareceu depois de ativar o app: o container clicável ' +
+                '(ancestral de first-access-item-animation) não ficou visível em 60s. O app foi limpo no fim do teste anterior?'
             );
         }
-        console.log('🆕 App limpo e Boas-vindas na tela');
+        console.log('🆕 Boas-vindas na tela');
         return 'limpo';
     }
 

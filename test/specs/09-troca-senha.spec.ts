@@ -68,6 +68,7 @@ describe('Alteração de senha', () => {
             await step('sitePage.abrirLink()', () => sitePage.abrirLink(link));
             await step('sitePage.trocarSenha()', () => sitePage.trocarSenha(senhaNova));
             await step('sitePage.validarTrocaAceita()', () => sitePage.validarTrocaAceita());
+            await step('sitePage.fecharNavegador()', () => sitePage.fecharNavegador());
 
             await step('recuperarSenhaPage.voltarAoLogin()', () => recuperarSenhaPage.voltarAoLogin());
             await step('loginPage.preencherEmail()', () => loginPage.preencherEmail(email));
@@ -80,6 +81,9 @@ describe('Alteração de senha', () => {
         } catch (erro) {
             await anexarCrashDoAppSeFechou();
             throw erro;
+        } finally {
+            // Falha no meio do site: o navegador também é fechado (não faz nada se já fechou).
+            await sitePage.fecharNavegador();
         }
     });
 });

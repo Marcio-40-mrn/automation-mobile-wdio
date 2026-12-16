@@ -28,10 +28,12 @@ const BOTAO_TROCAR_IOS = '-ios predicate string:type == "XCUIElementTypeButton" 
 
 export class SiteRecuperacaoPage extends BasePage {
     private abaDoLink = '';
+    private navegadorAberto = false;
 
     // Abre o link no navegador do sistema e confere que ele ficou em primeiro plano.
     async abrirLink(link: string) {
         const ios = process.env.PLATFORM === 'ios';
+        this.navegadorAberto = true;
         await driver.execute('mobile: deepLink', ios ? { url: link, bundleId: SAFARI } : { url: link, package: CHROME });
         const inicio = Date.now();
         let ativo = '';
@@ -122,6 +124,41 @@ export class SiteRecuperacaoPage extends BasePage {
             throw new Error('Site (Android): a página continuou no formulário de recuperação 30 s depois de "Trocar senha".');
         }
         console.log(`✅ Senha trocada no site (foi para ${new URL(url).pathname})`);
+    }
+
+    // Fecha o navegador aberto pelo `abrirLink` (Marcio, 2026-12-15, app 1.25.0): sem isto ele ficava na tela
+    // depois do teste. Android: fecha a aba do link e encerra o Chrome. iOS: encerra o Safari (a aba pode
+    // continuar guardada nele). Só avisa se não fechar: não é falha do app. Sem navegador aberto, não faz nada.
+    async fecharNavegador() {
+        if (!this.navegadorAberto) return;
+        const ios = process.env.PLATFORM === 'ios';
+        const nome = ios ? 'Safari' : 'Chrome';
+        if (!ios && this.abaDoLink) {
+            try {
+                await driver.switchContext(CONTEXTO_WEB);
+                await driver.switchToWindow(this.abaDoLink);
+                await driver.closeWindow();
+                this.abaDoLink = '';
+                console.log('🌐 Aba do link fechada');
+            } catch (e) {
+                console.warn(`⚠ Site: a aba do link não fechou (${e instanceof Error ? e.message.slice(0, 200) : e})`);
+            } finally {
+                await driver.switchContext('NATIVE_APP').catch(() => {});
+            }
+        }
+        try {
+            await driver.execute('mobile: terminateApp', ios ? { bundleId: SAFARI } : { appId: CHROME });
+            // queryAppState: 1 = não está rodando.
+            const estado = await driver.execute('mobile: queryAppState', ios ? { bundleId: SAFARI } : { appId: CHROME });
+            if (Number(estado) === 1) {
+                this.navegadorAberto = false;
+                console.log(`🌐 ${nome} fechado`);
+            } else {
+                console.warn(`⚠ Site: o ${nome} continua aberto depois do terminateApp (queryAppState=${estado})`);
+            }
+        } catch (e) {
+            console.warn(`⚠ Site: o ${nome} não fechou (${e instanceof Error ? e.message.slice(0, 200) : e})`);
+        }
     }
 
     // Android: entra no contexto web do Chrome e acha a aba do link pela URL (a chave do link não vai para log).
