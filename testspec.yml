@@ -1,4 +1,7 @@
 version: 0.1
+# Maquina da AWS que roda os testes Android (Marcio, 2026-12-16). Sem esta linha a AWS usa a antiga
+# (Amazon Linux 2), que ela avisou que perde o suporte ainda em 2026.
+android_test_host: amazon_linux_2023
 phases:
   install:
     commands:
@@ -43,13 +46,12 @@ phases:
       - 'echo "QA_EMAIL_SCRIPT_URL=$QA_EMAIL_SCRIPT_URL" >> .env'
       - 'echo "QA_EMAIL_SCRIPT_KEY=$QA_EMAIL_SCRIPT_KEY" >> .env'
       # Ambiente customizado nao sobe o Appium sozinho: inicia em background com base path /wd/hub
-      # 09-troca-senha: o Appium do host baixa o ChromeDriver da versao do Chrome do aparelho, mas a pasta
-      # padrao dele (/var/devicefarm/runtime/appium_2_x/...) nao tem permissao de escrita: EACCES no CI Run #80
-      # (Chrome 158/159, app 1.25.0/582) e o teste nao entrava no WEBVIEW_chrome. Pasta com permissao:
-      - mkdir -p /tmp/chromedriver-aramis
+      # 09-troca-senha: o ChromeDriver tem que sair da pasta que a AWS prepara (variavel dela, igual ao testspec
+      # oficial). Nao usar outra pasta: a padrao do Appium nao tem permissao de escrita (EACCES, CI Run #80) e uma
+      # pasta propria so com o ChromeDriver baixado da "chrome not reachable" (6/6 no CI Run #83, app 1.25.0).
       - >-
         appium --base-path=/wd/hub --log-timestamp --relaxed-security
-        --default-capabilities '{"appium:chromedriverExecutableDir":"/tmp/chromedriver-aramis"}'
+        --default-capabilities "{\"appium:chromedriverExecutableDir\":\"$DEVICEFARM_CHROMEDRIVER_EXECUTABLE_DIR\"}"
         >> $DEVICEFARM_LOG_DIR/appium.log 2>&1 &
       # Aguarda o Appium ficar pronto (procura a linha de "listener started" no log)
       - |

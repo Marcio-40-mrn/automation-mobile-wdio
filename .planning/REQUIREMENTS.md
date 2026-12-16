@@ -72,6 +72,15 @@ Cada uma custou um incidente. Detalhes no `CLAUDE.md`.
   contra o AVD não cobre o caminho do host.
 - **Nunca `npm audit fix --force`.** Rebaixa o núcleo do projeto para versões incompatíveis
   com o `wdio.conf.ts`.
+- **Toda correção de teste é validada numa execução avulsa da AWS antes de subir para o CI** (Marcio,
+  2026-12-16). O CI completo leva mais de 3 horas; a correção só vai para ele depois de passar assim:
+  1. `aws devicefarm schedule-run` direto do computador, sem GitHub: só o teste corrigido, em **um** aparelho
+     que falhou, com o mesmo app do CI. É a máquina do CI; a sessão de Remote Access usa outra e não a substitui.
+  2. O testspec dessa execução é uma cópia temporária com `--spec <arquivo do teste>`; o do projeto não leva
+     filtro. Pacote pelo `git archive` (sem `.env`), com os arquivos corrigidos por cima.
+  3. Avisar o Marcio antes (teste, aparelho e efeito) e acompanhar até o fim.
+  4. Passou = o Marcio commita. Falhou = nada é commitado e a causa sai do log dessa execução.
+  Correção que afeta as duas plataformas é validada em um Android e em um iPhone.
 - **Não subir execução no AVD sem pedido explícito do Marcio.** O emulador é ambiente de
   trabalho dele; dois runs simultâneos invalidam os dois.
 - **Ao terminar o uso do AVD, limpar o app e fechar a conexão** (Marcio, 2026-11-03). Vale
@@ -152,7 +161,7 @@ Cada uma custou um incidente. Detalhes no `CLAUDE.md`.
 
 ## Restrições conhecidas de ambiente
 
-- O host Android do Device Farm roda Node 18; o `testspec-ios.yml` seleciona Node 18 via nvm
+- O host Android do Device Farm é o Amazon Linux 2023 (`android_test_host`, 2026-12-16) e roda Node 24; o `testspec-ios.yml` seleciona Node 18 via nvm
   porque o host iOS vem com Node 14, que quebra o WDIO 9.
 - A lista de produtos tem 150 itens e leva mais de 20s para montar; continua hidratando
   depois do primeiro card aparecer.
