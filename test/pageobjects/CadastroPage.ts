@@ -220,9 +220,9 @@ export class CadastroPage extends BasePage {
 
     // Toca até 2 vezes (o 1º toque com teclado aberto só fecha o teclado) até `chegou()` ser verdade.
     // Nas duas plataformas: no Android 513 o 1º toque também só fechou o teclado (cap. 19 da captura
-    // da conta criada).
-    private async tocarAteAvancar(id: string, chegou: () => Promise<boolean>, timeoutFinal: number): Promise<boolean> {
-        for (let toque = 1; toque <= 2; toque++) {
+    // da conta criada). Com `maxToques` = 1, toca uma vez só e espera o `timeoutFinal` inteiro.
+    private async tocarAteAvancar(id: string, chegou: () => Promise<boolean>, timeoutFinal: number, maxToques = 2): Promise<boolean> {
+        for (let toque = 1; toque <= maxToques; toque++) {
             const botao = await $(seletorTestId(id));
             if (!(await botao.isExisting().catch(() => false))) break;
             await this.fechaBanner();
@@ -231,9 +231,9 @@ export class CadastroPage extends BasePage {
             // a Home no print da falha). Nesse caso quem decide é o destino da tela, não o clique.
             const clicou = await botao.click().then(() => true).catch(() => false);
             if (!clicou) return chegou();
-            console.log(`👆 ${id} (toque ${toque}/2)`);
+            console.log(`👆 ${id} (toque ${toque}/${maxToques})`);
             const ok = await driver
-                .waitUntil(chegou, { timeout: toque === 1 ? 5000 : timeoutFinal, interval: 500 })
+                .waitUntil(chegou, { timeout: toque < maxToques ? 5000 : timeoutFinal, interval: 500 })
                 .then(() => true)
                 .catch(() => false);
             if (ok) return true;
@@ -467,7 +467,13 @@ export class CadastroPage extends BasePage {
 
     // Cria a conta. Destino: a etapa 2 sai da tela e a barra de abas aparece (Home logada; iOS cap.
     // 42, Android cap. 24 da conta criada no 513). Quem chama valida a Home e o Menu logado.
+    //
+    // Android: UM toque só. O teclado já está fechado e o 1º toque já envia o cadastro, mas a Home leva
+    // até 26 s (CI Runs #55 a #80: 1 toque bastou em todos). O 2º toque, 5 s depois, reenviava o cadastro
+    // e o app respondia "Email already registered" com a conta criada (AVD, 1.25.0/583, 2026-12-15).
+    // iOS: continuam 2, porque o 1º toque só fecha o teclado (2 toques em todos os runs do CI, #55 a #81).
     async finalizar() {
+        const toques = isIOS() ? 2 : 1;
         // iOS: fora da árvore (como passou no CI Run #36); Android: fora da tela.
         const chegou = async () =>
             !(await (isIOS()
@@ -475,8 +481,8 @@ export class CadastroPage extends BasePage {
                 : $(seletorTestId(ID_FINALIZAR)).isDisplayed()).catch(() => false)) &&
             (await $(seletorTestId('tab-menu')).isDisplayed().catch(() => false));
         if (!isIOS()) await this.fecharTeclado();
-        if (!(await this.tocarAteAvancar(ID_FINALIZAR, chegou, 30000))) {
-            throw new Error('Cadastro não concluído: a etapa 2 continuou na tela depois de 2 toques em create-account-security-submit (conferir o vídeo: e-mail/CPF já cadastrado?).');
+        if (!(await this.tocarAteAvancar(ID_FINALIZAR, chegou, isIOS() ? 30000 : 60000, toques))) {
+            throw new Error(`Cadastro não concluído: a Home não apareceu depois de ${toques} toque(s) em create-account-security-submit (conferir o vídeo: e-mail/CPF já cadastrado?).`);
         }
         console.log('🎉 Cadastro enviado: saiu da etapa 2');
     }
