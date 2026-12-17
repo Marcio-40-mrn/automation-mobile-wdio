@@ -247,23 +247,33 @@ jobs:
           # O relatório junta TODOS os devices: baixa o "Customer Artifacts" (zip com o
           # allure-results, incl. vídeo) da Tests Suite de CADA device do run. Cada resultado
           # já carrega o rótulo do aparelho/conta (test.spec.ts) para a navegação por device.
+          # aparelhos.tsv: nome, status e arquivo de cada aparelho, conferido no passo de extração
+          # (scripts/conferir-relatorio.sh) para avisar quem ficou fora do relatório.
+          : > aparelhos.tsv
           i=0
           for JOB_ARN in $(aws devicefarm list-jobs --arn "$RUN_ARN" --region us-west-2 | jq -r '.jobs[].arn'); do
-            NAME=$(aws devicefarm get-job --arn "$JOB_ARN" --region us-west-2 | jq -r '.job.device.name')
+            JOB=$(aws devicefarm get-job --arn "$JOB_ARN" --region us-west-2)
+            NAME=$(echo "$JOB" | jq -r '.job.device.name')
+            JOB_ST=$(echo "$JOB" | jq -r '.job.status')
+            ARQ=""
             SUITE_ARN=$(aws devicefarm list-suites --arn "$JOB_ARN" --region us-west-2 \
               | jq -r '.suites[] | select(.name=="Tests Suite") | .arn')
             if [ -z "$SUITE_ARN" ] || [ "$SUITE_ARN" = "null" ]; then
-              echo "Sem Tests Suite (pulando): $NAME"; i=$((i+1)); continue
+              echo "Sem Tests Suite (pulando): $NAME"
+              printf '%s\t%s\t%s\n' "$NAME" "$JOB_ST" "$ARQ" >> aparelhos.tsv
+              i=$((i+1)); continue
             fi
             TEST_ARN=$(aws devicefarm list-tests --arn "$SUITE_ARN" --region us-west-2 | jq -r '.tests[0].arn')
             URL=$(aws devicefarm list-artifacts --arn "$TEST_ARN" --type FILE --region us-west-2 \
               | jq -r '.artifacts[] | select(.name=="Customer Artifacts") | .url')
             if [ -n "$URL" ] && [ "$URL" != "null" ]; then
               curl -sL --retry 3 --max-time 180 "$URL" -o "artifacts/ca-$i.zip" || true
+              ARQ="artifacts/ca-$i.zip"
               echo "Baixado Customer Artifacts de: $NAME -> ca-$i.zip"
             else
               echo "Sem Customer Artifacts: $NAME"
             fi
+            printf '%s\t%s\t%s\n' "$NAME" "$JOB_ST" "$ARQ" >> aparelhos.tsv
             i=$((i+1))
           done
 
@@ -302,6 +312,8 @@ jobs:
           done
           echo "Arquivos em allure-results/: $(ls allure-results/ 2>/dev/null | wc -l)"
           ls -la allure-results/ 2>/dev/null || true
+          # Aviso de aparelho fora do relatório (Marcio, 2026-12-17).
+          [ -f aparelhos.tsv ] && bash scripts/conferir-relatorio.sh Android aparelhos.tsv allure-results || true
 
       - name: Upload allure-results as artifact
         if: always()
@@ -650,24 +662,39 @@ jobs:
           # Mesma regra do Android: junta TODOS os aparelhos no relatorio, baixando o "Customer
           # Artifacts" da Tests Suite de cada um. A unica diferenca e o laco externo: antes eram
           # os jobs de 1 run, agora sao os 5 runs — cada um com exatamente 1 job.
+          # aparelhos.tsv: nome, status e arquivo de cada aparelho, conferido no passo de extração
+          # (scripts/conferir-relatorio.sh) para avisar quem ficou fora do relatório.
+          : > aparelhos.tsv
           i=0
           while IFS="$(printf '\t')" read -r DEV_NAME RUN_ARN; do
-            for JOB_ARN in $(aws devicefarm list-jobs --arn "$RUN_ARN" --region us-west-2 | jq -r '.jobs[].arn'); do
-              NAME=$(aws devicefarm get-job --arn "$JOB_ARN" --region us-west-2 | jq -r '.job.device.name')
+            JOBS=$(aws devicefarm list-jobs --arn "$RUN_ARN" --region us-west-2 | jq -r '.jobs[].arn')
+            if [ -z "$JOBS" ]; then
+              printf '%s\t%s\t\n' "$DEV_NAME" "SEM_JOB" >> aparelhos.tsv
+              continue
+            fi
+            for JOB_ARN in $JOBS; do
+              JOB=$(aws devicefarm get-job --arn "$JOB_ARN" --region us-west-2)
+              NAME=$(echo "$JOB" | jq -r '.job.device.name')
+              JOB_ST=$(echo "$JOB" | jq -r '.job.status')
+              ARQ=""
               SUITE_ARN=$(aws devicefarm list-suites --arn "$JOB_ARN" --region us-west-2 \
                 | jq -r '.suites[] | select(.name=="Tests Suite") | .arn')
               if [ -z "$SUITE_ARN" ] || [ "$SUITE_ARN" = "null" ]; then
-                echo "Sem Tests Suite (pulando): $NAME"; i=$((i+1)); continue
+                echo "Sem Tests Suite (pulando): $NAME"
+                printf '%s\t%s\t%s\n' "$NAME" "$JOB_ST" "$ARQ" >> aparelhos.tsv
+                i=$((i+1)); continue
               fi
               TEST_ARN=$(aws devicefarm list-tests --arn "$SUITE_ARN" --region us-west-2 | jq -r '.tests[0].arn')
               URL=$(aws devicefarm list-artifacts --arn "$TEST_ARN" --type FILE --region us-west-2 \
                 | jq -r '.artifacts[] | select(.name=="Customer Artifacts") | .url')
               if [ -n "$URL" ] && [ "$URL" != "null" ]; then
                 curl -sL --retry 3 --max-time 180 "$URL" -o "artifacts/ca-$i.zip" || true
+                ARQ="artifacts/ca-$i.zip"
                 echo "Baixado Customer Artifacts de: $NAME -> ca-$i.zip"
               else
                 echo "Sem Customer Artifacts: $NAME"
               fi
+              printf '%s\t%s\t%s\n' "$NAME" "$JOB_ST" "$ARQ" >> aparelhos.tsv
               i=$((i+1))
             done
           done < ios-runs.tsv
@@ -703,6 +730,8 @@ jobs:
           done
           echo "Arquivos em allure-results/ (iOS): $(ls allure-results/ 2>/dev/null | wc -l)"
           ls -la allure-results/ 2>/dev/null || true
+          # Aviso de aparelho fora do relatório (Marcio, 2026-12-17).
+          [ -f aparelhos.tsv ] && bash scripts/conferir-relatorio.sh iOS aparelhos.tsv allure-results || true
 
       - name: Upload iOS allure-results as artifact
         if: always()
@@ -804,6 +833,11 @@ jobs:
           for PLAT in android ios; do
             SRC="allure-results-$PLAT"
             COUNT=$(find "$SRC" -name '*-result.json' 2>/dev/null | wc -l)
+            # Aparelho fora do relatório (scripts/conferir-relatorio.sh, Marcio 2026-12-17): entra no
+            # quadro "Environment" da página inicial do Allure, para quem abre só o relatório.
+            if [ -s "$SRC/aparelhos-fora.txt" ]; then
+              printf '\n%s\n' "Aparelhos_fora_do_relatorio=$(paste -sd ';' "$SRC/aparelhos-fora.txt" | sed 's/;/; /g')" >> "$SRC/environment.properties"
+            fi
             if [ "$COUNT" -gt 0 ]; then
               allure generate "./$SRC" --clean -o "./allure-report-$PLAT"
               echo "Relatório $PLAT gerado ($COUNT resultados)"
@@ -884,6 +918,10 @@ jobs:
                 rm -rf "$RUN_DIR/$PLAT"
                 mkdir -p "$RUN_DIR/$PLAT"
                 cp -r "../allure-report-$PLAT/." "$RUN_DIR/$PLAT/"
+                # Lista de aparelhos fora do relatório, lida pelo generate-report-index.mjs.
+                if [ -s "../allure-results-$PLAT/aparelhos-fora.txt" ]; then
+                  cp "../allure-results-$PLAT/aparelhos-fora.txt" "$RUN_DIR/$PLAT/aparelhos-fora.txt"
+                fi
                 echo "Copiado $PLAT para: $RUN_DIR/$PLAT"
               else
                 echo "Sem relatório $PLAT para copiar"

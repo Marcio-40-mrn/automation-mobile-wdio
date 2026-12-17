@@ -47,6 +47,17 @@ const entries = fs.readdirSync(absDir, { withFileTypes: true })
 const cell = (exists, href, label) =>
     exists ? `<a href="${href}">${label}</a>` : '—';
 
+// Aparelhos que ficaram fora do relatório desta plataforma (scripts/conferir-relatorio.sh, Marcio
+// 2026-12-17): o workflow grava run-N/<plataforma>/aparelhos-fora.txt, um aparelho e o motivo por linha.
+const escapar = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const foraDoRelatorio = (run, plat) => {
+    const f = path.join(absDir, run, plat, 'aparelhos-fora.txt');
+    if (!fs.existsSync(f)) return '';
+    const linhas = fs.readFileSync(f, 'utf8').split('\n').map(l => l.trim()).filter(Boolean);
+    if (linhas.length === 0) return '';
+    return `<div class="fora">⚠ ${linhas.length} aparelho(s) fora do relatório:<br>${linhas.map(escapar).join('<br>')}</div>`;
+};
+
 const rows = entries.map(e => {
     // Runs antigos (pré-separação) têm o relatório na raiz do run, sem subpastas.
     if (!e.hasAndroid && !e.hasIos && e.hasLegacy) {
@@ -63,8 +74,8 @@ const rows = entries.map(e => {
     <tr data-run="${e.name}">
       <td>#${e.runNumber}</td>
       <td>${e.date}</td>
-      <td${e.hasAndroid ? ` data-check="${androidHref}"` : ''}>${cell(e.hasAndroid, androidHref, 'Abrir Android')}</td>
-      <td${e.hasIos ? ` data-check="${iosHref}"` : ''}>${cell(e.hasIos, iosHref, 'Abrir iOS')}</td>
+      <td${e.hasAndroid ? ` data-check="${androidHref}"` : ''}>${cell(e.hasAndroid, androidHref, 'Abrir Android')}${e.hasAndroid ? foraDoRelatorio(e.name, 'android') : ''}</td>
+      <td${e.hasIos ? ` data-check="${iosHref}"` : ''}>${cell(e.hasIos, iosHref, 'Abrir iOS')}${e.hasIos ? foraDoRelatorio(e.name, 'ios') : ''}</td>
     </tr>`;
 }).join('\n');
 
@@ -84,6 +95,7 @@ const html = `<!DOCTYPE html>
     tr:hover td { background: #f6f8fa; }
     a { color: #0969da; text-decoration: none; }
     a:hover { text-decoration: underline; }
+    .fora { margin-top: 6px; color: #9a6700; font-size: 0.85em; }
     .empty { color: #656d76; font-style: italic; margin-top: 24px; }
     .footer { margin-top: 48px; color: #656d76; font-size: 0.85em; border-top: 1px solid #d0d7de; padding-top: 16px; }
   </style>
