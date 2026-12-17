@@ -31,9 +31,20 @@ export class SiteRecuperacaoPage extends BasePage {
     private navegadorAberto = false;
 
     // Abre o link no navegador do sistema e confere que ele ficou em primeiro plano.
+    // iOS: fecha o Safari antes. No iPhone 15 Pro Max (iOS 17.3.1) o Safari já vem aberto em segundo plano e,
+    // nele, a página fica fora da árvore do XCUITest. Provado no Device Farm em 2026-12-16 (app 1.25.0), na
+    // mesma execução: Safari já aberto = 0 campos em 62 s; fechado e reaberto com o mesmo link = 2 campos em 1 s.
     async abrirLink(link: string) {
         const ios = process.env.PLATFORM === 'ios';
         this.navegadorAberto = true;
+        if (ios) {
+            await driver.execute('mobile: terminateApp', { bundleId: SAFARI });
+            await driver.pause(2000);
+            const estado = await driver.execute('mobile: queryAppState', { bundleId: SAFARI });
+            console.log(Number(estado) === 1
+                ? '🌐 Safari fechado antes de abrir o link'
+                : `⚠ Safari não fechou antes de abrir o link (estado ${estado})`);
+        }
         await driver.execute('mobile: deepLink', ios ? { url: link, bundleId: SAFARI } : { url: link, package: CHROME });
         const inicio = Date.now();
         let ativo = '';
@@ -203,11 +214,31 @@ export class SiteRecuperacaoPage extends BasePage {
             await anexarPrint('Site — formulário não apareceu');
             throw new Error('Site (iOS): os 2 campos de senha não apareceram no Safari em 120 s.');
         }
-        for (let i = 0; i < 2; i++) {
-            const campo = (await $$(CAMPOS_SENHA_IOS))[i];
-            await campo.click();
-            await campo.setValue(nova);
+        // Confere o tamanho digitado em cada campo (o Safari expõe 1 "•" por caractere) antes de enviar.
+        // Device Farm, 2026-12-16, iPhone 15 Pro Max: a digitação da confirmação começou com o cursor ainda no
+        // 1º campo (18 e 8 caracteres em vez de 13 e 13) e o site não trocou a senha.
+        let tamanhos: number[] = [];
+        for (let tentativa = 1; tentativa <= 3; tentativa++) {
+            for (let i = 0; i < 2; i++) {
+                const campo = (await $$(CAMPOS_SENHA_IOS))[i];
+                await campo.click();
+                await driver.pause(1000);
+                await campo.setValue(nova);
+            }
+            await driver.pause(500);
+            tamanhos = [];
+            for (let i = 0; i < 2; i++) {
+                const valor = String((await (await $$(CAMPOS_SENHA_IOS))[i].getAttribute('value')) ?? '');
+                tamanhos.push((valor.match(/•/g) ?? []).length);
+            }
+            if (tamanhos.every((t) => t === nova.length)) break;
+            console.log(`⚠ Site (iOS): campos com ${tamanhos.join(' e ')} caracteres, esperado ${nova.length} em cada (tentativa ${tentativa}/3)`);
         }
+        if (!tamanhos.every((t) => t === nova.length)) {
+            await anexarPrint('Site — senha digitada incompleta');
+            throw new Error(`Site (iOS): os campos ficaram com ${tamanhos.join(' e ')} caracteres, esperado ${nova.length} em cada, depois de 3 tentativas.`);
+        }
+        console.log(`⌨ Senha conferida nos 2 campos (${nova.length} caracteres em cada)`);
         const botao = await $(BOTAO_TROCAR_IOS);
         if (!(await botao.isDisplayed().catch(() => false))) {
             await driver.execute('mobile: hideKeyboard').catch(() => {});
