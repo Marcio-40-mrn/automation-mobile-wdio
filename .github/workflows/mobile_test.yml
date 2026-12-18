@@ -594,13 +594,15 @@ jobs:
           echo "Total de runs iOS agendados: $(wc -l < ios-runs.tsv | tr -d ' ')"
 
       # --- Aguardar conclusao de todos os runs ---
-      # Os runs sao independentes e rodam em paralelo. Teto 120 min. Mesma regra do Android
+      # Os runs sao independentes e rodam em paralelo. Teto 180 min (Marcio, 2026-12-17): no CI #85
+      # o iPhone 15 e o 15 Pro Max ficaram na fila da AWS e terminaram 151 e 129 min depois do
+      # agendamento; com 120 min ficaram fora do relatório. Mesma regra do Android
       # (Marcio, 2026-11-16): o resumo deste job só fala em falha se nenhum teste chegou a rodar.
       - name: Wait for iOS Device Farm runs to complete
         run: |
           if [ ! -s ios-runs.tsv ]; then echo "::error::nenhum run iOS foi agendado"; exit 1; fi
           TOTAL=$(wc -l < ios-runs.tsv | tr -d ' ')
-          MAX_ESPERA_MIN=120
+          MAX_ESPERA_MIN=180
           TERMINOU=false
           for i in $(seq 1 $MAX_ESPERA_MIN); do
             echo "Polling ($i/$MAX_ESPERA_MIN):"
