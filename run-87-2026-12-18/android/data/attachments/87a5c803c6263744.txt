@@ -1,0 +1,14 @@
+Device: Samsung Galaxy S24+
+E-mail: mrn.quality.assurance+1812ol1p@gmail.com
+Nome: Teste
+Sobrenome: Automacao
+CPF: 162.488.019-32
+Nascimento: 27/10/1976
+Telefone: (11) 96096-1871
+Senha: Aramis@XZRK1a
+Conta criada: sim (finalizar saiu da etapa 2)
+Destinatário do endereço: Teste Automacao
+Número: 1000 → 1001
+CEP inválido: 00000000
+CEP válido: 01310100
+CEP editado: 01226030

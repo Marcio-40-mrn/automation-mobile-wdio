@@ -1,0 +1,4 @@
+Conta: informatica.mrn+qa120@gmail.com
+advisorEnabled ligado pelo teste: não (Advisor já na Home)
+Tamanho gravado na peça: 48
+Mochila depois do Add: 387559 Size 48 x1

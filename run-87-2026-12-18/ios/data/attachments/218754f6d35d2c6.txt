@@ -1,0 +1,14 @@
+Device: Apple iPhone 14 Pro Max
+E-mail: mrn.quality.assurance+1812xy8h@gmail.com
+Nome: Teste
+Sobrenome: Automacao
+CPF: 326.271.984-67
+Nascimento: 07/08/1972
+Telefone: (11) 91038-3374
+Senha: Aramis@BGNM4a
+Conta criada: sim (finalizar saiu da etapa 2)
+Destinatário do endereço: Teste Automacao
+Número: 1000 → 1001
+CEP inválido: 00000000
+CEP válido: 01310100
+CEP editado: 01226030

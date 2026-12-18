@@ -1,0 +1,14 @@
+Device: Apple iPhone 13
+E-mail: mrn.quality.assurance+1812w6y7@gmail.com
+Nome: Teste
+Sobrenome: Automacao
+CPF: 186.423.594-20
+Nascimento: 09/06/1976
+Telefone: (11) 99682-4045
+Senha: Aramis@UVXJ3a
+Conta criada: sim (finalizar saiu da etapa 2)
+Destinatário do endereço: Teste Automacao
+Número: 1000 → 1001
+CEP inválido: 00000000
+CEP válido: 01310100
+CEP editado: 01226030
